@@ -59,6 +59,15 @@ button.sel{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .sug span{font-size:13px;color:var(--mute);line-height:1.4;display:block;margin-top:4px}
 .sug[aria-pressed=true]{border-color:var(--ink);background:var(--soft)}
 .board{overflow-x:auto;margin-top:26px}
+.sdesc{display:none;margin:12px 0 0;color:var(--mute);font-size:13px;line-height:1.45}
+@media(max-width:639px){
+ .sugs{display:flex;flex-wrap:wrap;gap:6px;margin-top:18px}
+ .sug{width:auto;padding:0 14px;border-radius:999px;min-height:40px}
+ .sug b{font-size:14px}.sug span{display:none}
+ .sdesc{display:block}
+ .board{margin:18px auto 0;max-width:400px}.board svg#board{min-width:0}
+ .board .num{font-size:13px}.board .lb{font-size:13px}
+}
 .board svg{display:block;min-width:640px;width:100%;height:auto}
 .board .fr{stroke:var(--line)}.board .nut{stroke:var(--ink)}
 .board .st{stroke:var(--mute);stroke-opacity:.6}
@@ -108,6 +117,7 @@ button.sel{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 <section id="result">
 <div class="key" id="key"></div>
 <div class="sugs" id="sugs"></div>
+<p class="sdesc" id="sdesc"></p>
 <div class="board"><svg id="board" viewBox="0 0 780 190" aria-label="Fretboard"></svg></div>
 <div class="notes" id="notes"></div>
 </section>
@@ -176,7 +186,7 @@ function render(){
  save();
  $('prog').innerHTML=prog.length?prog.map((c,i)=>`<button class="chip" data-i="${i}" aria-label="Remove ${c}">${c.replace('b','♭').replace('#','♯')}<span>✕</span></button>`).join(''):'<span class="empty">No chords yet</span>';
  const cs=prog.map(parse).filter(Boolean),a=analyse(cs);
- if(!a){$('key').innerHTML='Add some chords<small>Your key and scales will show here.</small>';$('sugs').innerHTML='';$('board').innerHTML='';$('notes').textContent='';return}
+ if(!a){$('key').innerHTML='Add some chords<small>Your key and scales will show here.</small>';$('sugs').innerHTML='';$('sdesc').textContent='';$('board').innerHTML='';$('notes').textContent='';return}
  const tn=N[a.t];
  const keyName=a.mode==='blues'?`Blues in ${tn}`:`${tn} ${a.mode}`;
  $('key').innerHTML=`Key: ${keyName}<small>${a.mode==='major'?`Same notes as ${N[a.relMinor]} minor. `:''}Tap a scale to see it on the neck.</small>`;
@@ -184,11 +194,15 @@ function render(){
  const items=a.list.map(n=>{const t=(a.mode==='major'&&n==='Minor pentatonic')?a.relMinor:a.t;return{n,t}});
  if(pick==null||pick>=items.length)pick=0;
  $('sugs').innerHTML=items.map((s,i)=>`<button class="sug" aria-pressed="${i===pick}" data-i="${i}"><b>${N[s.t]} ${s.n}</b><span>${DESC[s.n]}${a.mode==='major'&&s.n==='Minor pentatonic'?' Same notes as the major pentatonic, different shape.':''}</span></button>`).join('');
+ {const s=items[pick];$('sdesc').textContent=DESC[s.n]+(a.mode==='major'&&s.n==='Minor pentatonic'?' Same notes as the major pentatonic, different shape.':'')}
  drawBoard(items[pick]);
 }
+const phone=matchMedia('(max-width:639px)');phone.addEventListener?.('change',()=>render());
 $('sugs').onclick=e=>{const b=e.target.closest('button');if(!b)return;pick=+b.dataset.i;render()};
 
 function drawBoard(s){
+ if(phone.matches)return drawBoardV(s);
+ $('board').setAttribute('viewBox','0 0 780 190');
  const iv=SC[s.n],set=iv.map(i=>(s.t+i)%12),open=[4,11,7,2,9,4],F=15,x0=40,w=(780-x0-14)/F,y0=22,h=29;
  let g='';
  for(let f=0;f<=F;f++){const x=x0+f*w;g+=`<line x1="${x}" y1="${y0}" x2="${x}" y2="${y0+5*h}" class="${f?'fr':'nut'}" stroke-width="${f?1:3}"/>`;
@@ -200,6 +214,19 @@ function drawBoard(s){
   g+=`<circle cx="${x}" cy="${y}" r="10" class="dot${r?' r':''}"/><text x="${x}" y="${y+3.5}" class="lb" text-anchor="middle">${N[p]}</text>`}});
  $('board').innerHTML=g;
  $('notes').innerHTML=`Notes: ${set.map(p=>p===s.t?`<b>${N[p]}</b>`:N[p]).join(' · ')}. Orange dots are the root, so start and end phrases there. Top line is the high E string.`;
+}
+function drawBoardV(s){
+ const iv=SC[s.n],set=iv.map(i=>(s.t+i)%12),open=[4,11,7,2,9,4],F=12,W=360,x0=52,sw=(W-x0-26)/5,y0=46,h=52,H=y0+F*h+14;
+ const X=i=>x0+(5-i)*sw;let g='';
+ for(let f=0;f<=F;f++){const y=y0+f*h;g+=`<line x1="${x0}" y1="${y}" x2="${x0+5*sw}" y2="${y}" class="${f?'fr':'nut'}" stroke-width="${f?1:4}"/>`;
+  if(f)g+=`<text x="18" y="${y-h/2+4}" class="num" text-anchor="middle">${f}</text>`}
+ const cx=x0+2.5*sw;[3,5,7,9].forEach(f=>g+=`<circle cx="${cx}" cy="${y0+(f-.5)*h}" r="5" class="mk"/>`);
+ g+=`<circle cx="${x0+1.5*sw}" cy="${y0+11.5*h}" r="5" class="mk"/><circle cx="${x0+3.5*sw}" cy="${y0+11.5*h}" r="5" class="mk"/>`;
+ open.forEach((o,i)=>g+=`<line x1="${X(i)}" y1="${y0}" x2="${X(i)}" y2="${y0+F*h}" class="st" stroke-width="${.8+i*.3}"/>`);
+ open.forEach((o,i)=>{for(let f=0;f<=F;f++){const p=(o+f)%12;if(!set.includes(p))continue;const y=f?y0+(f-.5)*h:y0-24,r=p===s.t;
+  g+=`<circle cx="${X(i)}" cy="${y}" r="${f?16:13}" class="dot${r?' r':''}"/><text x="${X(i)}" y="${y+4.5}" class="lb" text-anchor="middle">${N[p]}</text>`}});
+ const b=$('board');b.setAttribute('viewBox',`0 0 ${W} ${H}`);b.innerHTML=g;
+ $('notes').innerHTML=`Notes: ${set.map(p=>p===s.t?`<b>${N[p]}</b>`:N[p]).join(' · ')}. Orange dots are the root, so start and end phrases there. Low E is on the left, high E on the right, frets 0 to 12.`;
 }
 
 // ---- microphone chord listening ----
