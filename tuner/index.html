@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Guitar tuner</title>
+<meta name="claude:search" content="A guitar tuner for standard and alternate tunings such as Drop D, Open D, Open G, Open E and DADGAD. Tap Listen to tune with the microphone and watch a needle show how many cents sharp or flat each string is, or tap a string to hear its reference tone and tune by ear. Minimal off-white or black design with a thin needle dial, a large note name and six string buttons, like a clip-on chromatic tuner.">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#f7f6f3" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0e0e0f" media="(prefers-color-scheme: dark)">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f7f6f3,#0e0e0f);--ink:light-dark(#151515,#f1f0ec);--mute:light-dark(#86847e,#8a8883);--line:light-dark(#dedcd6,#2a2a2d);--soft:light-dark(#eeece7,#18181a);--acc:light-dark(#ff4f2b,#ff6a47);--ok:light-dark(#0f9d74,#3ddc97)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip;min-height:100vh;-webkit-font-smoothing:antialiased}
+main{max-width:480px;margin:0 auto;padding:28px 20px 48px;display:grid;gap:28px}
+h1{font-size:15px;font-weight:500;margin:0;letter-spacing:0}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+header label{position:relative;color:var(--mute);font-size:14px}
+#tuning{font:inherit;font-size:16px;color:var(--ink);background:none;border:1px solid var(--line);border-radius:999px;min-height:44px;padding:0 34px 0 16px;appearance:none;-webkit-appearance:none;cursor:pointer}
+#tuning:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+header label::after{content:"";position:absolute;right:15px;top:50%;width:6px;height:6px;border:solid var(--mute);border-width:0 1.5px 1.5px 0;transform:translateY(-70%) rotate(45deg);pointer-events:none}
+#notes{text-align:center;color:var(--mute);font-size:13px;margin:-16px 0 0}
+.dial{text-align:center}
+svg{width:100%;height:auto;display:block;overflow:visible}
+#ticks line{stroke:var(--line);stroke-linecap:round}
+#ticks line.big{stroke:var(--mute)}
+#ticks text{fill:var(--mute);font:500 11px Manrope,sans-serif}
+#needle line{stroke:var(--ink);stroke-width:2;stroke-linecap:round;transition:stroke .2s}
+#hub{fill:var(--ink)}
+#zero{fill:var(--line);transition:fill .2s}
+.in #needle line,.in #hub{stroke:var(--ok);fill:var(--ok)}
+.in #zero{fill:var(--ok)}
+.note{font-size:clamp(88px,26vw,128px);font-weight:300;line-height:1;margin-top:4px;letter-spacing:-.04em}
+.note:has(small){color:var(--ink)}.note{color:var(--line)}.note small{font-size:.28em;font-weight:400;color:var(--mute);letter-spacing:0;margin-left:2px}
+.read{color:var(--mute);font-size:14px;font-variant-numeric:tabular-nums;min-height:1.6em;margin-top:8px}
+.in .note,.in .read{color:var(--ok)}
+.strings{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+button{font:inherit;color:var(--ink);background:none;border:0;border-radius:999px;min-height:48px;cursor:pointer}
+button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.strings button{border-radius:0;font-size:20px;font-weight:500;padding:12px 0;position:relative}
+.strings button span{display:block;font-size:11px;color:var(--mute);font-weight:400}
+.strings button.on{color:var(--acc)}
+.strings button.on::after{content:"";position:absolute;left:30%;right:30%;bottom:-1px;height:2px;background:var(--acc)}
+#listen{background:var(--ink);color:var(--bg);font-size:16px;font-weight:500;width:100%;min-height:54px}
+#listen.live{background:var(--acc);color:#fff}
+.row{display:flex;justify-content:center}
+.row button{font-size:14px;color:var(--mute);padding:0 16px;min-height:44px}
+.row button[aria-pressed=true]{color:var(--ink)}
+.row button::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;border:1.5px solid currentColor;margin-right:8px;vertical-align:1px}
+.row button[aria-pressed=true]::before{background:var(--acc);border-color:var(--acc)}
+.msg{border-left:2px solid var(--acc);padding:2px 0 2px 14px;color:var(--mute);font-size:14px;margin:0}
+.msg[hidden]{display:none}
+@media(prefers-reduced-motion:reduce){#needle{transition:none!important}}
+.back{color:var(--mute);text-decoration:none;font-size:14px;display:inline-flex;align-items:center;min-height:44px;margin:-12px 0 -12px -2px}.back:hover{color:var(--ink)}.back:focus-visible{outline:2px solid var(--acc);outline-offset:2px;border-radius:4px}
+</style>
+</head>
+<body>
+<main>
+<a class="back" href="../">← Apps</a>
+<header>
+<h1>Tuner</h1>
+<label><select id="tuning" aria-label="Tuning"></select></label>
+</header>
+
+<section class="dial" id="dial">
+<svg viewBox="0 0 300 160" aria-hidden="true">
+<g id="ticks"></g>
+<circle id="zero" cx="150" cy="14" r="4"/>
+<g id="needle" style="transform-origin:150px 150px;transition:transform .12s linear">
+<line x1="150" y1="150" x2="150" y2="30"/>
+</g>
+<circle id="hub" cx="150" cy="150" r="5"/>
+</svg>
+<div class="note" id="note">–</div>
+<div class="read" id="read">Tap Listen and play a string</div>
+</section>
+
+<button id="listen">Listen</button>
+<p class="msg" id="msg" hidden></p>
+
+<div class="strings" id="strings"></div>
+<p id="notes"></p>
+
+<div class="row">
+<button id="mode" aria-pressed="false">Play tone when tapping a string</button>
+</div>
+</main>
+
+<script>
+{
+const TUN=[['Standard',[40,45,50,55,59,64]],['Drop D',[38,45,50,55,59,64]],['Open D',[38,45,50,54,57,62]],['Open G',[38,43,50,55,59,62]],['Open E',[40,47,52,56,59,64]],['DADGAD',[38,45,50,55,57,62]],['Half step down',[39,44,49,54,58,63],1],['Whole step down',[38,43,48,53,57,62]],['Open C',[36,43,48,55,60,64]],['Drop C',[36,43,48,53,57,62]]];
+let S=[];
+const NAMES=['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'];
+const $=id=>document.getElementById(id);
+const dial=$('dial'),needle=$('needle'),noteEl=$('note'),readEl=$('read'),msg=$('msg'),btn=$('listen'),modeBtn=$('mode');
+let ctx,an,stream,buf,timer,hist=[],target=null,playMode=true;
+modeBtn.setAttribute('aria-pressed','true');
+
+// ticks
+$('ticks').innerHTML=Array.from({length:21},(_,i)=>{const a=(i-10)*4.5*Math.PI/180,big=i%5==0,r1=big?112:118;
+return `<line x1="${150+Math.sin(a)*r1}" y1="${150-Math.cos(a)*r1}" x2="${150+Math.sin(a)*126}" y2="${150-Math.cos(a)*126}" class="${big?'big':''}" stroke-width="${big?1.5:1}"/>`}).join('')
+ +['-50','+50'].map((t,i)=>{const a=(i*2-1)*45*Math.PI/180;return `<text x="${150+Math.sin(a)*96}" y="${150-Math.cos(a)*96+4}" text-anchor="middle">${t}</text>`}).join('');
+
+const sel=$('tuning');sel.innerHTML=TUN.map((t,i)=>`<option value="${i}">${t[0]}</option>`).join('');
+function setTuning(i){
+ const t=TUN[i]||TUN[0];const FL=['C','D♭','D','E♭','E','F','G♭','G','A♭','A','B♭','B'];S=t[1].map(m=>[(t[2]?FL:NAMES)[m%12],Math.floor(m/12)-1,440*2**((m-69)/12)]);
+ $('strings').innerHTML=S.map((s,i)=>`<button data-i="${i}" id="s${i}">${s[0]}<span>${6-i}${['th','th','th','rd','nd','st'][i]}</span></button>`).join('');
+ $('notes').textContent=S.map(s=>s[0]+s[1]).join('  ');
+ target=null;try{localStorage.setItem('tuning',i)}catch(_){}
+}
+let saved=0;try{saved=+localStorage.getItem('tuning')||0}catch(_){}
+sel.value=String(TUN[saved]?saved:0);
+sel.addEventListener('change',()=>setTuning(+sel.value));
+
+function audio(){if(!ctx)ctx=new (window.AudioContext||window.webkitAudioContext)();if(ctx.state==='suspended')ctx.resume();return ctx}
+
+function pluck(f){
+ const c=audio(),t=c.currentTime,o=c.createOscillator(),o2=c.createOscillator(),g=c.createGain();
+ o.type='triangle';o.frequency.value=f;o2.type='sine';o2.frequency.value=f*2;
+ g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.35,t+.01);g.gain.exponentialRampToValueAtTime(.001,t+2.2);
+ const g2=c.createGain();g2.gain.value=.25;o.connect(g);o2.connect(g2).connect(g);g.connect(c.destination);
+ o.start(t);o2.start(t);o.stop(t+2.3);o2.stop(t+2.3);
+}
+
+$('strings').addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i;
+ if(playMode){try{pluck(S[i][2])}catch(_){}}
+ target=target===i&&!playMode?null:i;
+ document.querySelectorAll('.strings button').forEach((x,j)=>x.classList.toggle('on',j===target));
+ if(!stream){noteEl.innerHTML=`${S[i][0]}<small>${S[i][1]}</small>`;readEl.textContent=`${S[i][2].toFixed(2)} Hz reference`;}
+});
+setTuning(+sel.value);
+modeBtn.addEventListener('click',()=>{playMode=!playMode;modeBtn.setAttribute('aria-pressed',playMode)});
+
+function detect(b,sr){
+ let n=b.length,rms=0;for(let i=0;i<n;i++)rms+=b[i]*b[i];rms=Math.sqrt(rms/n);if(rms<.01)return -1;
+ const maxLag=Math.min(n-1,Math.floor(sr/58)),minLag=Math.floor(sr/1000),c=new Float32Array(maxLag+2);
+ for(let l=0;l<=maxLag+1;l++){let s=0;for(let i=0;i<n-l;i++)s+=b[i]*b[i+l];c[l]=s}
+ let d=minLag;while(d<maxLag&&c[d]>c[d+1])d++;
+ let best=-1,bv=-Infinity;for(let l=d;l<=maxLag;l++)if(c[l]>bv){bv=c[l];best=l}
+ if(best<1||bv<c[0]*.3)return -1;
+ // prefer shortest lag with near-max correlation (avoid octave errors)
+ for(let k=2;k<=4;k++){const l=Math.round(best/k);if(l>minLag&&c[l]>bv*.9){let lo=Math.max(minLag,l-3),hi=Math.min(maxLag,l+3),m=l;for(let j=lo;j<=hi;j++)if(c[j]>c[m])m=j;best=m;bv=c[m];}}
+ const x1=c[best-1],x2=c[best],x3=c[best+1],a=(x1+x3-2*x2)/2,bb=(x3-x1)/2;
+ return sr/(a?best-bb/(2*a):best);
+}
+
+function show(f){
+ dial.classList.remove('in');
+ if(f<0){needle.style.transform='rotate(0deg)';return}
+ let name,oct,cents,ref;
+ if(target!=null){ref=S[target][2];name=S[target][0];oct=S[target][1];cents=1200*Math.log2(f/ref)}
+ else{const m=Math.round(12*Math.log2(f/440))+69;ref=440*2**((m-69)/12);name=NAMES[m%12];oct=Math.floor(m/12)-1;cents=1200*Math.log2(f/ref)}
+ const cl=Math.max(-50,Math.min(50,cents));
+ needle.style.transform=`rotate(${cl*.9}deg)`;
+ noteEl.innerHTML=`${name}<small>${oct}</small>`;
+ const r=Math.round(cents),ok=Math.abs(cents)<5;
+ if(ok)dial.classList.add('in');
+ readEl.textContent=`${f.toFixed(1)} Hz · ${ok?'in tune':(r>0?`${r} cents sharp, tune down`:`${-r} cents flat, tune up`)}`;
+}
+
+function tick(){
+ an.getFloatTimeDomainData(buf);
+ const f=detect(buf,ctx.sampleRate);
+ if(f>0){hist.push(f);if(hist.length>5)hist.shift();const s=[...hist].sort((a,b)=>a-b);show(s[s.length>>1])}
+ else{hist=[];}
+}
+
+function micErr(e){return e&&(e.name==='NotAllowedError'||e.name==='SecurityError')?'Microphone access was blocked. Allow it for this site in your browser settings, then tap Listen again.':e&&e.name==='NotFoundError'?'No microphone was found on this device.':'The microphone could not start in this browser.'}
+async function start(){
+ msg.hidden=true;
+ audio();
+ try{
+  if(!navigator.mediaDevices?.getUserMedia)throw new Error('none');
+  stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
+ }catch(e){
+  msg.hidden=false;msg.textContent=micErr(e)+' Tap a string to hear its reference tone and tune by ear until the two sound the same with no wobble.';
+  return;
+ }
+ const c=audio();an=c.createAnalyser();an.fftSize=2048;buf=new Float32Array(an.fftSize);
+ c.createMediaStreamSource(stream).connect(an);
+ timer=setInterval(tick,50);btn.textContent='Stop';btn.classList.add('live');readEl.textContent='Play a string';
+}
+function stop(){clearInterval(timer);stream?.getTracks().forEach(t=>t.stop());stream=null;btn.textContent='Listen';btn.classList.remove('live');show(-1);readEl.textContent='Stopped'}
+btn.addEventListener('click',()=>stream?stop():start());
+}
+</script>
+</body>
+</html>
