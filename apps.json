@@ -1,4 +1,4 @@
 [
-  { "path": "tuner/", "name": "Guitar tuner", "desc": "Tune by microphone or by ear, standard and alternate tunings." },
-  { "path": "scales/", "name": "Chord to scale", "desc": "Play or tap a progression, get scales to solo with." }
+  { "path": "tuner/", "name": "Tuner", "icon": "tuner/icon.svg", "desc": "Tune by microphone or by ear, standard and alternate tunings." },
+  { "path": "scales/", "name": "Scales", "icon": "scales/icon.svg", "desc": "Play or tap a progression, get scales to solo with." }
 ]
