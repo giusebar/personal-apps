@@ -93,6 +93,9 @@ li.late>span:last-child{color:var(--acc);font-weight:500}
  <h2>Storico</h2>
  <ul class="tl" id="log"></ul>
 
+ <h2>Veterinario</h2>
+ <ul id="vet"></ul>
+
  <div class="act"><a class="btn" id="open" target="_blank" rel="noopener">Modifica nel foglio</a><button class="btn" id="reload" type="button">Aggiorna</button><button class="btn" id="logout" type="button">Esci</button></div>
  <p class="note">Le tappe di crescita sono indicazioni generali calcolate dalla data di nascita: confermale con il veterinario.</p>
 </section>
@@ -163,11 +166,16 @@ async function load(){
 
 function profile(raw){const p={};(raw||[]).slice(1).forEach(([k,v])=>{if(k)p[String(k).trim().toLowerCase()]=v});
  const g=(...n)=>{for(const x of n){for(const k in p){if(k.startsWith(x))return p[k]}}return ''};
- return {name:g('nome')||'Rue',breed:g('razza'),sex:g('sesso'),color:g('colore'),birth:toDate(g('data di nascita','nascita')),adopt:toDate(g('data di adozione','adozione')),spayed:g('sterilizzat')}}
+ return {name:g('nome')||'Rue',breed:g('razza'),sex:g('sesso'),color:g('colore'),vet:g('veterinari'),tel:String(g('telefono')||''),birth:toDate(g('data di nascita','nascita')),adopt:toDate(g('data di adozione','adozione')),spayed:g('sterilizzat')}}
 
 const ymd=d=>`${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}`;
 function calUrl(name,x){const q=new URLSearchParams({action:'TEMPLATE',text:`${name}: ${x.l}`,dates:`${ymd(x.d)}/${ymd(addD(x.d,1))}`,details:x.s||''});
  if(x.yearly)q.set('recur','RRULE:FREQ=YEARLY');return 'https://calendar.google.com/calendar/render?'+q}
+function callLinks(P,x){
+ const who=P.vet||'il veterinario', tel=P.tel.replace(/[^\d+]/g,'');
+ const r={l:`chiamare ${P.vet?'la vet':'il veterinario'} per ${x.l.toLowerCase()}`,s:[who,P.tel&&'tel. '+P.tel].filter(Boolean).join(', '),d:addD(today(),1)};
+ return `<a class="cal" href="${calUrl(P.name,r)}" target="_blank" rel="noopener">+ Promemoria chiamata</a>`+(tel?`<a class="cal" href="tel:${esc(tel)}">Chiama</a>`:'');
+}
 function ageParts(b,t){let m=(t.getFullYear()-b.getFullYear())*12+t.getMonth()-b.getMonth();if(t.getDate()<b.getDate())m--;return {m,d:diff(addM(b,m),t)}}
 function humanYears(m){if(m<=0)return 0;if(m<=12)return Math.round(m*15/12);if(m<=24)return Math.round(15+(m-12)*9/12);return Math.round(24+(m-24)*4/12)}
 
@@ -205,7 +213,7 @@ function render(d){
   const y=bd.getFullYear()-B.getFullYear();due.push({l:'Compleanno',s:`compie ${y} ${y===1?'anno':'anni'}`,d:bd,yearly:true})}
  due.sort((a,b)=>(a.d?a.d:Infinity)-(b.d?b.d:Infinity));
  $('due').innerHTML=due.length?due.map(x=>{
-  if(!x.d) return `<li class="due"><span>${esc(x.l)}<small>${esc(x.s)}</small></span><span>da fissare</span></li>`;
+  if(!x.d) return `<li class="due"><span>${esc(x.l)}<small>${esc(x.s)}</small></span><span>da fissare${callLinks(P,x)}</span></li>`;
   const n=diff(t,x.d), late=n<0;
   const when=n===0?'oggi':late?`${-n} gg fa`:n===1?'domani':`tra ${n} gg`;
   return `<li class="${late||n<=7?'due':''}${late?' late':''}"><span>${esc(x.l)}<small>${esc(x.s)}</small></span><span>${short(x.d)}<small>${when}</small><a class="cal" href="${calUrl(P.name,x)}" target="_blank" rel="noopener">+ Calendario</a></span></li>`}).join('')
@@ -241,6 +249,8 @@ function render(d){
  H.sort((a,b)=>b.d-a.d);
  $('log').innerHTML=H.slice(0,12).map((x,i)=>`<li class="${i?'done':'next'}"><time>${fmt(x.d)}</time><b>${esc(x.l)}</b><small>${esc(x.s)}</small></li>`).join('')||'<li><b>Ancora niente</b></li>';
 
+ const tel=P.tel.replace(/[^\d+]/g,'');
+ $('vet').innerHTML=P.vet||tel?`<li><span>${esc(P.vet||'Veterinario')}<small>${esc(P.tel)}</small></span><span>${tel?`<a class="cal" href="tel:${esc(tel)}">Chiama</a>`:''}</span></li>`:'<li><span>Aggiungi nome e telefono nel foglio (scheda Profilo)</span><span></span></li>';
  $('gate').hidden=true;$('app').hidden=false;
 }
 
