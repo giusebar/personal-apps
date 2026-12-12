@@ -34,7 +34,19 @@ header p{margin:2px 0 0;color:var(--mute);font-size:14px}
 .stats div+div{border-left:1px solid var(--line);padding-left:14px}
 .stats small{display:block;color:var(--mute);font-size:12px}
 .stats strong{white-space:nowrap;font-size:20px;font-weight:500;font-variant-numeric:tabular-nums}
-h2{font-size:13px;font-weight:500;color:var(--mute);margin:0 0 4px}
+h2{font-size:20px;font-weight:600;letter-spacing:-.01em;margin:0 0 8px}
+.tl{margin:0 0 36px;padding:4px 0 0}
+.tl li{display:block;position:relative;padding:0 0 22px 28px;border:0}
+.tl li::before{content:"";position:absolute;left:5px;top:8px;bottom:-8px;width:1px;background:var(--line)}
+.tl li:last-child::before{display:none}
+.tl li::after{content:"";position:absolute;left:0;top:7px;width:11px;height:11px;border-radius:50%;border:1px solid var(--mute);background:var(--bg)}
+.tl li.past::after,.tl li.done::after{background:var(--mute);border-color:var(--mute)}
+.tl li.next::after{background:var(--acc);border-color:var(--acc);box-shadow:0 0 0 4px light-dark(#ffe1d9,#3a1d16)}
+.tl time{display:block;font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums}
+.tl li.next time{color:var(--acc);font-weight:500}
+.tl b{display:block;font-weight:500;font-size:15px}
+.tl li.past b{color:var(--mute);font-weight:400}
+.tl small{display:block;color:var(--mute);font-size:12px}
 ul{list-style:none;margin:0 0 30px;padding:0}
 li{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);font-size:15px}
 li>span:last-child{color:var(--mute);font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right;font-size:14px}
@@ -75,10 +87,10 @@ li.late>span:last-child{color:var(--acc);font-weight:500}
  <ul id="due"></ul>
 
  <h2>Crescita</h2>
- <ul id="ms"></ul>
+ <ul class="tl" id="ms"></ul>
 
  <h2>Storico</h2>
- <ul id="log"></ul>
+ <ul class="tl" id="log"></ul>
 
  <div class="act"><a class="btn" id="open" target="_blank" rel="noopener">Modifica nel foglio</a><button class="btn" id="reload" type="button">Aggiorna</button><button class="btn" id="logout" type="button">Esci</button></div>
  <p class="note">Le tappe di crescita sono indicazioni generali calcolate dalla data di nascita: confermale con il veterinario.</p>
@@ -210,7 +222,7 @@ function render(d){
   if(!state.includes('next')){const i=state.indexOf('');if(i>=0)state[i]='next'}
   $('ms').innerHTML=MS.map(([st,en,l,s],i)=>{const c=state[i];
    const when=en&&+en!==+st?`${short(st)} – ${short(en)}`:short(st);
-   return `<li class="${c}"><span>${esc(l)}<small>${esc(s)}</small></span><span>${when}</span></li>`}).join('');
+   return `<li class="${c}"><time>${when}${c==='next'&&st<=t?' · ora':''}</time><b>${esc(l)}</b><small>${esc(s)}</small></li>`}).join('');
  } else $('ms').innerHTML='';
 
  // History
@@ -221,7 +233,7 @@ function render(d){
   ...W.map(w=>({d:w.d,l:w.kg.toLocaleString('it-IT')+' kg',s:'Peso'}))];
  if(P.adopt) H.push({d:P.adopt,l:'Arriva a casa',s:'Adozione'});
  H.sort((a,b)=>b.d-a.d);
- $('log').innerHTML=H.slice(0,12).map(x=>`<li><span>${esc(x.l)}<small>${esc(x.s)}</small></span><span>${short(x.d)}</span></li>`).join('')||'<li><span>Ancora niente</span><span></span></li>';
+ $('log').innerHTML=H.slice(0,12).map((x,i)=>`<li class="${i?'done':'next'}"><time>${fmt(x.d)}</time><b>${esc(x.l)}</b><small>${esc(x.s)}</small></li>`).join('')||'<li><b>Ancora niente</b></li>';
 
  $('gate').hidden=true;$('app').hidden=false;
 }
