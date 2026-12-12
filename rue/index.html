@@ -53,6 +53,7 @@ li>span:last-child{color:var(--mute);font-variant-numeric:tabular-nums;white-spa
 li small{display:block;color:var(--mute);font-size:12px}
 li.past{color:var(--mute)}li.past>span:first-child{text-decoration:line-through;text-decoration-color:var(--line)}
 li.next>span:first-child::before,li.due>span:first-child::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--acc);margin-right:8px;vertical-align:2px}
+li .cal{display:block;color:var(--acc);font-size:12px;font-weight:500;text-decoration:none;padding:8px 0 4px;margin-bottom:-4px}
 li.late>span:last-child{color:var(--acc);font-weight:500}
 .btn{display:inline-flex;align-items:center;justify-content:center;font-size:14px;font-weight:500;border:1px solid var(--line);border-radius:999px;min-height:44px;padding:0 18px;text-decoration:none;color:inherit}
 .btn.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
@@ -164,6 +165,9 @@ function profile(raw){const p={};(raw||[]).slice(1).forEach(([k,v])=>{if(k)p[Str
  const g=(...n)=>{for(const x of n){for(const k in p){if(k.startsWith(x))return p[k]}}return ''};
  return {name:g('nome')||'Rue',breed:g('razza'),sex:g('sesso'),color:g('colore'),birth:toDate(g('data di nascita','nascita')),adopt:toDate(g('data di adozione','adozione')),spayed:g('sterilizzat')}}
 
+const ymd=d=>`${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}`;
+function calUrl(name,x){const q=new URLSearchParams({action:'TEMPLATE',text:`${name}: ${x.l}`,dates:`${ymd(x.d)}/${ymd(addD(x.d,1))}`,details:x.s||''});
+ if(x.yearly)q.set('recur','RRULE:FREQ=YEARLY');return 'https://calendar.google.com/calendar/render?'+q}
 function ageParts(b,t){let m=(t.getFullYear()-b.getFullYear())*12+t.getMonth()-b.getMonth();if(t.getDate()<b.getDate())m--;return {m,d:diff(addM(b,m),t)}}
 function humanYears(m){if(m<=0)return 0;if(m<=12)return Math.round(m*15/12);if(m<=24)return Math.round(15+(m-12)*9/12);return Math.round(24+(m-24)*4/12)}
 
@@ -197,12 +201,14 @@ function render(d){
  Object.values(lastBy).forEach(a=>{const n=a.next||(a.every?addD(a.d,a.every):null);due.push({l:'Antiparassitario',s:[a.p,a.tipo].filter(Boolean).join(' · '),d:n})});
  const spayed=/^(s[iì]|yes|x|fatt)/i.test(String(P.spayed).trim());
  if(B&&!spayed&&t>=addM(B,4)) due.push({l:'Sterilizzazione',s:'Da programmare con il veterinario',d:null});
+ if(B){let bd=new Date(t.getFullYear(),B.getMonth(),B.getDate());if(bd<t)bd=new Date(t.getFullYear()+1,B.getMonth(),B.getDate());
+  const y=bd.getFullYear()-B.getFullYear();due.push({l:'Compleanno',s:`compie ${y} ${y===1?'anno':'anni'}`,d:bd,yearly:true})}
  due.sort((a,b)=>(a.d?a.d:Infinity)-(b.d?b.d:Infinity));
  $('due').innerHTML=due.length?due.map(x=>{
   if(!x.d) return `<li class="due"><span>${esc(x.l)}<small>${esc(x.s)}</small></span><span>da fissare</span></li>`;
   const n=diff(t,x.d), late=n<0;
   const when=n===0?'oggi':late?`${-n} gg fa`:n===1?'domani':`tra ${n} gg`;
-  return `<li class="${late||n<=7?'due':''}${late?' late':''}"><span>${esc(x.l)}<small>${esc(x.s)}</small></span><span>${short(x.d)}<small>${when}</small></span></li>`}).join('')
+  return `<li class="${late||n<=7?'due':''}${late?' late':''}"><span>${esc(x.l)}<small>${esc(x.s)}</small></span><span>${short(x.d)}<small>${when}</small><a class="cal" href="${calUrl(P.name,x)}" target="_blank" rel="noopener">+ Calendario</a></span></li>`}).join('')
   :'<li><span>Nessuna scadenza</span><span></span></li>';
 
  // Growth milestones from birth date (general guidance)
