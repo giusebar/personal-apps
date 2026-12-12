@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Rue</title>
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#f7f6f3" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0e0e0f" media="(prefers-color-scheme: dark)">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f7f6f3,#0e0e0f);--ink:light-dark(#151515,#f1f0ec);--mute:light-dark(#86847e,#8a8883);--line:light-dark(#dedcd6,#2a2a2d);--soft:light-dark(#eeece7,#18181a);--acc:light-dark(#ff4f2b,#ff6a47)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;min-height:100vh;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+main{max-width:560px;margin:0 auto;padding:28px 20px 64px}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+.back{color:var(--mute);text-decoration:none;font-size:14px;display:inline-flex;align-items:center;min-height:44px;margin:-12px 0 -12px -2px}.back:hover{color:var(--ink)}
+a:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-offset:2px;border-radius:6px}
+header{margin:20px 0 36px}
+h1{font-size:15px;font-weight:500;margin:0}
+header p{margin:2px 0 0;color:var(--mute);font-size:14px}
+.big{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.big b{font-size:84px;font-weight:300;line-height:1;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.big span{font-size:17px;font-weight:500}
+.sub{color:var(--mute);font-size:15px;margin:10px 0 0}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin:30px 0 34px}
+.stats div{padding:14px 0}
+.stats div+div{border-left:1px solid var(--line);padding-left:14px}
+.stats small{display:block;color:var(--mute);font-size:12px}
+.stats strong{white-space:nowrap;font-size:20px;font-weight:500;font-variant-numeric:tabular-nums}
+h2{font-size:13px;font-weight:500;color:var(--mute);margin:0 0 4px}
+ul{list-style:none;margin:0 0 30px;padding:0}
+li{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);font-size:15px}
+li>span:last-child{color:var(--mute);font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right;font-size:14px}
+li small{display:block;color:var(--mute);font-size:12px}
+li.past{color:var(--mute)}li.past>span:first-child{text-decoration:line-through;text-decoration-color:var(--line)}
+li.next>span:first-child::before,li.due>span:first-child::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--acc);margin-right:8px;vertical-align:2px}
+li.late>span:last-child{color:var(--acc);font-weight:500}
+.btn{display:inline-flex;align-items:center;justify-content:center;font-size:14px;font-weight:500;border:1px solid var(--line);border-radius:999px;min-height:44px;padding:0 18px;text-decoration:none;color:inherit}
+.btn.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.act{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}
+.msg{border-top:1px solid var(--line);padding-top:22px}
+.msg p{margin:0 0 18px;font-size:15px}
+.note{color:var(--mute);font-size:12px;margin:26px 0 0}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<a class="back" href="../">← Apps</a>
+<header><h1 id="name">Rue</h1><p id="who">Salute e crescita</p></header>
+
+<section id="gate" class="msg">
+ <p id="gateText">I dati sono nel tuo foglio Google privato. Accedi con Google per vederli: niente viene salvato su questo dispositivo.</p>
+ <div class="act"><button class="btn pri" id="login" type="button">Accedi con Google</button></div>
+</section>
+
+<section id="app" hidden>
+ <div class="big"><b id="age">–</b><span id="ageL">mesi</span></div>
+ <p class="sub" id="sub"></p>
+
+ <div class="stats">
+  <div><small>Fase</small><strong id="phase">–</strong></div>
+  <div><small>Età umana</small><strong id="human">–</strong></div>
+  <div><small>Peso</small><strong id="weight">–</strong></div>
+ </div>
+
+ <h2>Prossime scadenze</h2>
+ <ul id="due"></ul>
+
+ <h2>Crescita</h2>
+ <ul id="ms"></ul>
+
+ <h2>Storico</h2>
+ <ul id="log"></ul>
+
+ <div class="act"><a class="btn" id="open" target="_blank" rel="noopener">Modifica nel foglio</a><button class="btn" id="reload" type="button">Aggiorna</button><button class="btn" id="logout" type="button">Esci</button></div>
+ <p class="note">Le tappe di crescita sono indicazioni generali calcolate dalla data di nascita: confermale con il veterinario.</p>
+</section>
+</main>
+<script>
+// Public config only: the client ID is not a secret and the sheet opens only for accounts it is shared with.
+const CLIENT_ID='';
+const SHEET_ID='1aExWXD5eAp6_Ezazu9rYx5_TB726cmjm4r7jpFA1Ei0';
+const SCOPE='https://www.googleapis.com/auth/spreadsheets.readonly';
+const TABS=['Profilo','Vaccini','Antiparassitari','Peso','Visite'];
+const TK='rue-token', ST='rue-state', DAY=864e5;
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const today=()=>{const n=new Date();return new Date(n.getFullYear(),n.getMonth(),n.getDate())};
+const fmt=(d,o={day:'numeric',month:'long',year:'numeric'})=>d.toLocaleDateString('it-IT',o);
+const short=d=>fmt(d,{day:'numeric',month:'short',year:d.getFullYear()===today().getFullYear()?undefined:'numeric'});
+const addD=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
+const addM=(d,n)=>new Date(d.getFullYear(),d.getMonth()+n,d.getDate());
+const diff=(a,b)=>Math.round((b-a)/DAY);
+const redirectUri=()=>location.origin+location.pathname.replace(/index\.html$/,'');
+
+// Sheet cells: serial numbers (unformatted dates) or text like 11/12/2026 or 2026-12-11.
+function toDate(v){
+ if(v===''||v==null) return null;
+ if(typeof v==='number') {const d=new Date(Date.UTC(1899,11,30)+Math.floor(v)*DAY);return new Date(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate())}
+ let m=String(v).trim().match(/^(\d{4})-(\d{1,2})-(\d{1,2})/); if(m) return new Date(+m[1],m[2]-1,+m[3]);
+ m=String(v).trim().match(/^(\d{1,2})[\/.](\d{1,2})[\/.](\d{4})/); if(m) return new Date(+m[3],m[2]-1,+m[1]);
+ return null;
+}
+const num=v=>typeof v==='number'?v:parseFloat(String(v??'').replace(',','.'));
+const rows=r=>{const [h=[],...b]=r||[];const k=h.map(x=>String(x).trim().toLowerCase());
+ return b.filter(x=>x.some(c=>c!=='')).map(x=>Object.fromEntries(k.map((n,i)=>[n,x[i]??''])))};
+const pick=(o,...names)=>{for(const n of names){for(const k in o){if(k.startsWith(n))return o[k]}}return ''};
+
+// ---- auth (redirect flow, works from the home-screen app too) ----
+function token(){try{const t=JSON.parse(localStorage.getItem(TK));return t&&t.exp>Date.now()?t.v:null}catch{return null}}
+function readHash(){
+ if(!location.hash.includes('access_token')) return;
+ const p=new URLSearchParams(location.hash.slice(1));
+ history.replaceState(null,'',location.pathname+location.search);
+ if(p.get('state')!==sessionStorage.getItem(ST)) return;
+ sessionStorage.removeItem(ST);
+ localStorage.setItem(TK,JSON.stringify({v:p.get('access_token'),exp:Date.now()+(+p.get('expires_in')||3600)*1000-60e3}));
+}
+function login(){
+ const s=crypto.randomUUID(); sessionStorage.setItem(ST,s);
+ const q=new URLSearchParams({client_id:CLIENT_ID,redirect_uri:redirectUri(),response_type:'token',scope:SCOPE,state:s,include_granted_scopes:'true'});
+ location.href='https://accounts.google.com/o/oauth2/v2/auth?'+q;
+}
+function gate(text,btn=true){$('app').hidden=true;$('gate').hidden=false;$('gateText').textContent=text;$('login').hidden=!btn}
+
+// ---- data ----
+async function load(){
+ const t=token();
+ if(!CLIENT_ID) return gate('App quasi pronta: manca il Client ID di Google da inserire nel codice.',false);
+ if(!t) return gate('I dati sono nel tuo foglio Google privato. Accedi con Google per vederli: niente viene salvato su questo dispositivo.');
+ const q=TABS.map(n=>'ranges='+encodeURIComponent(n+'!A1:J500')).join('&');
+ let r;
+ try{r=await fetch(`https://sheets.googleapis.com/v4/spreadsheets/${SHEET_ID}/values:batchGet?${q}&valueRenderOption=UNFORMATTED_VALUE&dateTimeRenderOption=SERIAL_NUMBER`,{headers:{Authorization:'Bearer '+t}})}
+ catch{return gate('Connessione non riuscita. Riprova tra poco.')}
+ if(r.status===401){localStorage.removeItem(TK);return gate('Sessione scaduta. Accedi di nuovo con Google.')}
+ if(!r.ok) return gate(r.status===403||r.status===404?'Questo account Google non ha accesso al foglio di Rue. Chiedi a chi lo possiede di condividerlo con te, oppure accedi con un altro account.':'Il foglio non risponde ('+r.status+'). Riprova tra poco.');
+ const j=await r.json(), d={};
+ (j.valueRanges||[]).forEach((v,i)=>d[TABS[i]]=v.values||[]);
+ render(d);
+}
+
+function profile(raw){const p={};(raw||[]).slice(1).forEach(([k,v])=>{if(k)p[String(k).trim().toLowerCase()]=v});
+ const g=(...n)=>{for(const x of n){for(const k in p){if(k.startsWith(x))return p[k]}}return ''};
+ return {name:g('nome')||'Rue',breed:g('razza'),sex:g('sesso'),birth:toDate(g('data di nascita','nascita')),adopt:toDate(g('data di adozione','adozione')),spayed:g('sterilizzat')}}
+
+function ageParts(b,t){let m=(t.getFullYear()-b.getFullYear())*12+t.getMonth()-b.getMonth();if(t.getDate()<b.getDate())m--;return {m,d:diff(addM(b,m),t)}}
+function humanYears(m){if(m<=0)return 0;if(m<=12)return Math.round(m*15/12);if(m<=24)return Math.round(15+(m-12)*9/12);return Math.round(24+(m-24)*4/12)}
+
+function render(d){
+ const t=today(), P=profile(d.Profilo);
+ $('name').textContent=P.name; document.title=P.name;
+ $('who').textContent=[P.breed,String(P.sex).toLowerCase()].filter(Boolean).join(' · ')||'Salute e crescita';
+ $('open').href=`https://docs.google.com/spreadsheets/d/${SHEET_ID}/edit`;
+
+ const B=P.birth;
+ if(B){const a=ageParts(B,t);
+  if(a.m>=24){$('age').textContent=Math.floor(a.m/12);$('ageL').textContent=`anni${a.m%12?' e '+(a.m%12)+' mesi':''}`}
+  else{$('age').textContent=a.m;$('ageL').textContent=`${a.m===1?'mese':'mesi'}${a.d?' e '+a.d+(a.d===1?' giorno':' giorni'):''}`}
+  $('sub').textContent=`Nata circa il ${fmt(B)}`+(P.adopt?` · con te da ${diff(P.adopt,t)} giorni`:'');
+  $('phase').textContent=a.m<12?'Gattina':a.m<36?'Giovane':a.m<120?'Adulta':'Senior';
+  $('human').textContent=humanYears(a.m)+' anni';
+ } else {$('age').textContent='–';$('sub').textContent='Aggiungi la data di nascita nel foglio (scheda Profilo).'}
+
+ const W=rows(d.Peso).map(r=>({d:toDate(pick(r,'data')),kg:num(pick(r,'peso'))})).filter(x=>x.d&&!isNaN(x.kg)).sort((a,b)=>a.d-b.d);
+ $('weight').textContent=W.length?W.at(-1).kg.toLocaleString('it-IT',{maximumFractionDigits:2})+' kg':'–';
+
+ // Due dates
+ const due=[];
+ const V=rows(d.Vaccini).map(r=>({d:toDate(pick(r,'data')),n:pick(r,'vaccino')||'Vaccino',next:toDate(pick(r,'prossimo','richiamo')),note:pick(r,'note')}));
+ const vNext=V.filter(v=>v.next).sort((a,b)=>b.next-a.next)[0];
+ if(vNext) due.push({l:'Richiamo vaccino',s:vNext.n,d:vNext.next});
+ else if(V.length&&V.some(v=>!v.d)) due.push({l:'Vaccino',s:'Completa data e richiamo nel foglio',d:null});
+ else if(V.length) due.push({l:'Richiamo vaccino',s:'Chiedi la data al veterinario e scrivila nel foglio',d:null});
+ const A=rows(d.Antiparassitari).map(r=>({d:toDate(pick(r,'data')),p:pick(r,'prodotto'),tipo:pick(r,'tipo'),every:num(pick(r,'ripetere','ogni')),next:toDate(pick(r,'prossima'))})).filter(a=>a.d);
+ const lastBy={};A.forEach(a=>{const k=(a.tipo||a.p||'x').toString().toLowerCase();if(!lastBy[k]||a.d>lastBy[k].d)lastBy[k]=a});
+ Object.values(lastBy).forEach(a=>{const n=a.next||(a.every?addD(a.d,a.every):null);due.push({l:'Antiparassitario',s:[a.p,a.tipo].filter(Boolean).join(' · '),d:n})});
+ const spayed=/^(s[iì]|yes|x|fatt)/i.test(String(P.spayed).trim());
+ if(B&&!spayed&&t>=addM(B,4)) due.push({l:'Sterilizzazione',s:'Da programmare con il veterinario',d:null});
+ due.sort((a,b)=>(a.d?a.d:Infinity)-(b.d?b.d:Infinity));
+ $('due').innerHTML=due.length?due.map(x=>{
+  if(!x.d) return `<li class="due"><span>${esc(x.l)}<small>${esc(x.s)}</small></span><span>da fissare</span></li>`;
+  const n=diff(t,x.d), late=n<0;
+  const when=n===0?'oggi':late?`${-n} gg fa`:n===1?'domani':`tra ${n} gg`;
+  return `<li class="${late||n<=7?'due':''}${late?' late':''}"><span>${esc(x.l)}<small>${esc(x.s)}</small></span><span>${short(x.d)}<small>${when}</small></span></li>`}).join('')
+  :'<li><span>Nessuna scadenza</span><span></span></li>';
+
+ // Growth milestones from birth date (general guidance)
+ if(B){
+  // [start, end or null, label, detail]; a window stays open until its end
+  const MS=[
+   [addD(B,63),null,'Primo vaccino','circa 9 settimane'],
+   [addD(B,84),null,'Secondo vaccino','circa 12 settimane'],
+   [addD(B,112),null,'Ultima dose da cucciola','16 settimane o più'],
+   [addM(B,4),spayed?addM(B,4):addM(B,6),'Sterilizzazione',spayed?'fatta':'consigliata tra 4 e 6 mesi, prima del primo calore',!spayed],
+   [addM(B,5),addM(B,9),'Possibile primo calore','di solito tra 5 e 9 mesi'],
+   [addM(B,6),addM(B,7),'Denti definitivi','entro 6-7 mesi'],
+   [addM(B,12),null,'Adulta: passa a cibo adulto','circa 12 mesi'],
+   [addM(B,16),null,'Richiamo annuale vaccini','circa un anno dopo l\'ultima dose'],
+   [addM(B,36),null,'Taglia e peso definitivi','le razze tipo British crescono fino a circa 3 anni'],
+   [addM(B,132),null,'Senior','circa 11 anni']];
+  const state=MS.map(([st,en,,,open])=>open&&st<=t?'next':(en||st)<t?'past':st<=t?'next':'');
+  if(!state.includes('next')){const i=state.indexOf('');if(i>=0)state[i]='next'}
+  $('ms').innerHTML=MS.map(([st,en,l,s],i)=>{const c=state[i];
+   const when=en&&+en!==+st?`${short(st)} – ${short(en)}`:short(st);
+   return `<li class="${c}"><span>${esc(l)}<small>${esc(s)}</small></span><span>${when}</span></li>`}).join('');
+ } else $('ms').innerHTML='';
+
+ // History
+ const H=[
+  ...V.filter(v=>v.d).map(v=>({d:v.d,l:v.n,s:'Vaccino'})),
+  ...A.map(a=>({d:a.d,l:a.p||a.tipo||'Antiparassitario',s:'Antiparassitario'})),
+  ...rows(d.Visite).map(r=>({d:toDate(pick(r,'data')),l:pick(r,'motivo')||'Visita',s:['Visita',pick(r,'veterinario')].filter(Boolean).join(' · ')})).filter(x=>x.d),
+  ...W.map(w=>({d:w.d,l:w.kg.toLocaleString('it-IT')+' kg',s:'Peso'}))];
+ if(P.adopt) H.push({d:P.adopt,l:'Arriva a casa',s:'Adozione'});
+ H.sort((a,b)=>b.d-a.d);
+ $('log').innerHTML=H.slice(0,12).map(x=>`<li><span>${esc(x.l)}<small>${esc(x.s)}</small></span><span>${short(x.d)}</span></li>`).join('')||'<li><span>Ancora niente</span><span></span></li>';
+
+ $('gate').hidden=true;$('app').hidden=false;
+}
+
+$('login').onclick=login;
+$('reload').onclick=load;
+$('logout').onclick=()=>{const t=token();localStorage.removeItem(TK);if(t)fetch('https://oauth2.googleapis.com/revoke?token='+encodeURIComponent(t),{method:'POST'}).catch(()=>{});gate('Sei uscito. Accedi di nuovo con Google per vedere i dati.')};
+readHash(); load();
+</script>
+</body>
+</html>
