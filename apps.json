@@ -1,4 +1,5 @@
 [
-  { "path": "tuner/", "name": "Tuner", "icon": "tuner/icon.svg", "desc": "Tune by microphone or by ear, standard and alternate tunings." },
-  { "path": "scales/", "name": "Scales", "icon": "scales/icon.svg", "desc": "Play or tap a progression, get scales to solo with." }
+  {"path": "tuner/", "name": "Tuner", "icon": "tuner/icon.svg", "desc": "Tune by microphone or by ear, standard and alternate tunings."},
+  {"path": "scales/", "name": "Scales", "icon": "scales/icon.svg", "desc": "Play or tap a progression, get scales to solo with."},
+  {"path": "scheda/", "name": "Scheda", "icon": "scheda/icon.svg", "desc": "Scheda palestra: tre giorni più abs."}
 ]
