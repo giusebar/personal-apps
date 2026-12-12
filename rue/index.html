@@ -150,7 +150,7 @@ async function load(){
 
 function profile(raw){const p={};(raw||[]).slice(1).forEach(([k,v])=>{if(k)p[String(k).trim().toLowerCase()]=v});
  const g=(...n)=>{for(const x of n){for(const k in p){if(k.startsWith(x))return p[k]}}return ''};
- return {name:g('nome')||'Rue',breed:g('razza'),sex:g('sesso'),birth:toDate(g('data di nascita','nascita')),adopt:toDate(g('data di adozione','adozione')),spayed:g('sterilizzat')}}
+ return {name:g('nome')||'Rue',breed:g('razza'),sex:g('sesso'),color:g('colore'),birth:toDate(g('data di nascita','nascita')),adopt:toDate(g('data di adozione','adozione')),spayed:g('sterilizzat')}}
 
 function ageParts(b,t){let m=(t.getFullYear()-b.getFullYear())*12+t.getMonth()-b.getMonth();if(t.getDate()<b.getDate())m--;return {m,d:diff(addM(b,m),t)}}
 function humanYears(m){if(m<=0)return 0;if(m<=12)return Math.round(m*15/12);if(m<=24)return Math.round(15+(m-12)*9/12);return Math.round(24+(m-24)*4/12)}
@@ -158,14 +158,14 @@ function humanYears(m){if(m<=0)return 0;if(m<=12)return Math.round(m*15/12);if(m
 function render(d){
  const t=today(), P=profile(d.Profilo);
  $('name').textContent=P.name; document.title=P.name;
- $('who').textContent=[P.breed,String(P.sex).toLowerCase()].filter(Boolean).join(' · ')||'Salute e crescita';
+ $('who').textContent=[P.breed,String(P.sex).toLowerCase(),String(P.color).toLowerCase()].filter(Boolean).join(' · ')||'Salute e crescita';
  $('open').href=`https://docs.google.com/spreadsheets/d/${SHEET_ID}/edit`;
 
  const B=P.birth;
  if(B){const a=ageParts(B,t);
   if(a.m>=24){$('age').textContent=Math.floor(a.m/12);$('ageL').textContent=`anni${a.m%12?' e '+(a.m%12)+' mesi':''}`}
   else{$('age').textContent=a.m;$('ageL').textContent=`${a.m===1?'mese':'mesi'}${a.d?' e '+a.d+(a.d===1?' giorno':' giorni'):''}`}
-  $('sub').textContent=`Nata circa il ${fmt(B)}`+(P.adopt?` · con te da ${diff(P.adopt,t)} giorni`:'');
+  $('sub').textContent=`Nata il ${fmt(B)}`+(P.adopt?` · con te da ${diff(P.adopt,t)} giorni`:'');
   $('phase').textContent=a.m<12?'Gattina':a.m<36?'Giovane':a.m<120?'Adulta':'Senior';
   $('human').textContent=humanYears(a.m)+' anni';
  } else {$('age').textContent='–';$('sub').textContent='Aggiungi la data di nascita nel foglio (scheda Profilo).'}
@@ -195,16 +195,15 @@ function render(d){
 
  // Growth milestones from birth date (general guidance)
  if(B){
+  const hasVax=V.some(v=>v.d); // real vaccine dates live in Prossime scadenze and Storico
   // [start, end or null, label, detail]; a window stays open until its end
   const MS=[
-   [addD(B,63),null,'Primo vaccino','circa 9 settimane'],
-   [addD(B,84),null,'Secondo vaccino','circa 12 settimane'],
-   [addD(B,112),null,'Ultima dose da cucciola','16 settimane o più'],
+   ...(hasVax?[]:[[addD(B,63),null,'Primo vaccino','circa 9 settimane'],[addD(B,84),null,'Secondo vaccino','circa 12 settimane'],[addD(B,112),null,'Ultima dose da cucciola','16 settimane o più']]),
    [addM(B,4),spayed?addM(B,4):addM(B,6),'Sterilizzazione',spayed?'fatta':'consigliata tra 4 e 6 mesi, prima del primo calore',!spayed],
    [addM(B,5),addM(B,9),'Possibile primo calore','di solito tra 5 e 9 mesi'],
    [addM(B,6),addM(B,7),'Denti definitivi','entro 6-7 mesi'],
    [addM(B,12),null,'Adulta: passa a cibo adulto','circa 12 mesi'],
-   [addM(B,16),null,'Richiamo annuale vaccini','circa un anno dopo l\'ultima dose'],
+   ...(hasVax?[]:[[addM(B,16),null,'Richiamo annuale vaccini','circa un anno dopo l\'ultima dose']]),
    [addM(B,36),null,'Taglia e peso definitivi','le razze tipo British crescono fino a circa 3 anni'],
    [addM(B,132),null,'Senior','circa 11 anni']];
   const state=MS.map(([st,en,,,open])=>open&&st<=t?'next':(en||st)<t?'past':st<=t?'next':'');
