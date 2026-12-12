@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#f7f6f3,#0e0e0f);--ink:light-dark(#151515,#f1f0ec);--mute:light-dark(#86847e,#8a8883);--line:light-dark(#dedcd6,#2a2a2d);--soft:light-dark(#eeece7,#18181a);--acc:light-dark(#ff4f2b,#ff6a47)}
+:root{color-scheme:light dark;--bg:light-dark(#f7f6f3,#0e0e0f);--ink:light-dark(#151515,#f1f0ec);--mute:light-dark(#86847e,#8a8883);--line:light-dark(#dedcd6,#2a2a2d);--soft:light-dark(#eeece7,#18181a);--acc:light-dark(#ff4f2b,#ff6a47);--cc:light-dark(#ff4f2b,#ff5a36)}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;min-height:100vh;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
 main{max-width:560px;margin:0 auto;padding:28px 20px 120px}
@@ -62,6 +62,22 @@ header p{margin:2px 0 0;color:var(--mute);font-size:14px}
 .info span{color:var(--mute);font-size:13px;display:block}
 .pill{border:1px solid var(--line);border-radius:999px;min-height:40px;padding:0 16px;font-size:14px;white-space:nowrap}
 .foot{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:28px;color:var(--mute);font-size:13px}
+.hbtn{margin-top:12px;font-size:14px;color:var(--mute);min-height:40px}
+.hbtn b{color:var(--ink);font-weight:500}
+.hist{margin-top:4px}
+.chart{position:relative;margin:6px 0 4px}
+.chart svg{display:block;width:100%;height:auto;overflow:visible;touch-action:pan-y}
+.chart .g{stroke:var(--line);stroke-width:1}
+.chart .ax{fill:var(--mute);font:400 11px Manrope,sans-serif}
+.chart .ln{fill:none;stroke:var(--cc);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.chart .pt{fill:var(--cc);stroke:var(--bg);stroke-width:2}
+.chart .xh{stroke:var(--mute);stroke-width:1}
+.chart .vl{fill:var(--ink);font:700 12px Manrope,sans-serif}
+.tip{font-size:13px;color:var(--mute);min-height:20px}
+.tip b{color:var(--ink);font-weight:700}
+.hl{list-style:none;margin:8px 0 0;padding:0;font-size:13px}
+.hl li{display:flex;gap:12px;padding:6px 0;border-top:1px solid var(--line)}
+.hl li span:first-child{width:44px;flex:none;color:var(--mute);font-variant-numeric:tabular-nums}
 .timer{position:fixed;left:0;right:0;bottom:0;z-index:3;background:var(--bg);border-top:1px solid var(--line);padding:10px 20px calc(10px + env(safe-area-inset-bottom))}
 .timer>div{max-width:560px;margin:0 auto;display:flex;align-items:center;gap:8px}
 .timer[hidden]{display:none}
@@ -109,10 +125,12 @@ const DAYS=[
 ];
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const LS={get:(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(_){return d}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(_){}}};
-let done=LS.get('scheda-done',{}),cur=LS.get('scheda-tab','g1'),open=null;
+let done=LS.get('scheda-done',{}),cur=LS.get('scheda-tab','g1'),open=null,hist=null;
 let log=LS.get('scheda-log',{}); // {nome:{'2026-12-12':[[kg,reps],...]}}
 if(!DAYS.some(d=>d.id===cur))cur='g1';
+
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+if(LS.get('scheda-done-day','')!==today()){done={};LS.set('scheda-done',done);LS.set('scheda-done-day',today())}
 const secs=r=>r==='2'?120:r==='1,3'?90:0;
 const fmt=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
 const restLbl=r=>r==='2'?'2′':r==='1,3'?'1′30″':'';
@@ -121,7 +139,32 @@ const target=s=>{const m=s.match(/x(\d+)$/);return m?m[1]:''};
 const fmtDate=d=>{const[y,m,g]=d.split('-');return `${+g}/${+m}`};
 const clock='<svg viewBox="0 0 16 16"><circle cx="8" cy="9" r="5.5"/><path d="M8 6v3l2 1.5M6.5 1.5h3"/></svg>';
 function lastTime(n){const t=today(),h=log[n]||{},ds=Object.keys(h).filter(d=>d!==t&&h[d].some(x=>x[0]||x[1])).sort();return ds.length?[ds.at(-1),h[ds.at(-1)]]:null}
-function setsTxt(a){return a.filter(x=>x[0]||x[1]).map(x=>(x[0]?x[0]+' kg × ':'')+(x[1]||'–')).join(', ')}
+const num=v=>String(v).replace('.',',');
+function sessions(n){const h=log[n]||{};return Object.keys(h).filter(d=>h[d].some(x=>x[0]||x[1])).sort().map(d=>[d,h[d]])}
+function metric(hs){const kg=hs.some(([,a])=>a.some(x=>+x[0]>0));
+ return {unit:kg?'kg':'rip.',pts:hs.map(([d,a])=>[d,Math.max(0,...a.map(x=>+(kg?x[0]:x[1])||0))]).filter(p=>p[1]>0)}}
+function histHtml(n,hs){const m=metric(hs);let c='';
+ if(m.pts.length>=2){const W=300,H=130,L=30,R=12,T=16,B=22,ts=m.pts.map(p=>Date.parse(p[0])),vs=m.pts.map(p=>p[1]);
+  let lo=Math.min(...vs),hi=Math.max(...vs);if(hi===lo){lo=Math.max(0,lo-5);hi+=5}const pad=(hi-lo)*.15;lo=Math.max(0,lo-pad);hi+=pad;
+  const t0=ts[0],t1=ts.at(-1),X=t=>L+(t-t0)/(t1-t0)*(W-L-R),Y=v=>T+(1-(v-lo)/(hi-lo))*(H-T-B);
+  lo=Math.floor(lo);hi=Math.ceil(hi);const ticks=[lo,Math.round((lo+hi)/2),hi];
+  const xy=m.pts.map((p,i)=>[X(ts[i]),Y(p[1])]),last=xy.at(-1);
+  c=`<div class="chart" data-pts='${esc(JSON.stringify(m.pts.map((p,i)=>[xy[i][0],xy[i][1],fmtDate(p[0]),num(p[1])])))}' data-u="${m.unit}">
+  <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Andamento ${esc(n)}, ${m.unit} massimo per allenamento">
+  ${ticks.map(v=>`<line class="g" x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}"/><text class="ax" x="${L-6}" y="${Y(v)+4}" text-anchor="end">${num(v)}</text>`).join('')}
+  <text class="ax" x="${L}" y="${H-4}">${fmtDate(m.pts[0][0])}</text><text class="ax" x="${W-R}" y="${H-4}" text-anchor="end">${fmtDate(m.pts.at(-1)[0])}</text>
+  <polyline class="ln" points="${xy.map(p=>p.join(',')).join(' ')}"/>
+  ${xy.map(p=>`<circle class="pt" cx="${p[0]}" cy="${p[1]}" r="4"/>`).join('')}
+  <text class="vl" x="${last[0]}" y="${last[1]-9}" text-anchor="end">${num(m.pts.at(-1)[1])}</text>
+  <line class="xh" y1="${T}" y2="${H-B}" visibility="hidden"/><rect class="hit" x="0" y="0" width="${W}" height="${H}" fill="transparent"/>
+  </svg><div class="tip">Tocca il grafico per i valori · ${m.unit} massimo</div></div>`}
+ else c=`<p class="tip">Il grafico compare dopo almeno due allenamenti.</p>`;
+ return `<div class="hist">${c}<ul class="hl">${hs.slice().reverse().map(([d,a])=>`<li><span>${fmtDate(d)}</span><span>${esc(setsTxt(a))}</span></li>`).join('')}</ul></div>`}
+function chartTip(e){const ch=e.target.closest('.chart');if(!ch)return;const svg=ch.querySelector('svg'),r=svg.getBoundingClientRect(),vb=svg.viewBox.baseVal;
+ const x=(e.clientX-r.left)/r.width*vb.width,pts=JSON.parse(ch.dataset.pts);let b=pts[0];for(const p of pts)if(Math.abs(p[0]-x)<Math.abs(b[0]-x))b=p;
+ const xh=svg.querySelector('.xh');xh.setAttribute('x1',b[0]);xh.setAttribute('x2',b[0]);xh.setAttribute('visibility','visible');
+ const tip=ch.querySelector('.tip');tip.textContent='';const bb=document.createElement('b');bb.textContent=b[3]+' '+ch.dataset.u;tip.append(bb,' · '+b[2])}
+function setsTxt(a){return a.filter(x=>x[0]||x[1]).map(x=>(x[0]?num(x[0])+' kg × ':'')+(x[1]||'–')).join(', ')}
 const tabs=document.getElementById('tabs'),day=document.getElementById('day');
 function render(){
  tabs.innerHTML=DAYS.map(d=>`<button role="tab" type="button" data-t="${d.id}" aria-selected="${d.id===cur}">${d.tab}</button>`).join('');
@@ -143,6 +186,8 @@ function render(){
     <p class="last">${lt?`Ultima volta (${fmtDate(lt[0])}): ${esc(setsTxt(lt[1]))}`:'Nessun dato precedente'}</p>`;
    for(let s=0;s<nSets(e[1],abs);s++){const v=todays[s]||['',''],p=lt&&lt[1][s]||['',''];
     h+=`<div class="set"><b>${s+1}</b><input inputmode="decimal" data-n="${esc(n)}" data-s="${s}" data-f="0" value="${esc(v[0])}" placeholder="${esc(p[0]||'kg')}" aria-label="Serie ${s+1} kg"> kg ×<input inputmode="numeric" data-n="${esc(n)}" data-s="${s}" data-f="1" value="${esc(v[1])}" placeholder="${esc(p[1]||tg||'rip')}" aria-label="Serie ${s+1} ripetizioni"></div>`}
+   const hs=sessions(n);
+   if(hs.length)h+=`<button type="button" class="hbtn" data-h="${k}">Storico <b>${hist===k?'▴':'▾'}</b> · ${hs.length} ${hs.length===1?'volta':'volte'}</button>${hist===k?histHtml(n,hs):''}`;
    h+='</div></div>';
   });
   h+='</div>';
@@ -153,7 +198,8 @@ function render(){
 document.addEventListener('click',e=>{
  const t=e.target.closest('[data-t]');if(t){cur=t.dataset.t;open=null;LS.set('scheda-tab',cur);render();if(t.classList.contains('abslink'))scrollTo({top:0});return}
  const c=e.target.closest('.ck');if(c){const k=c.dataset.k;done[k]?delete done[k]:done[k]=1;LS.set('scheda-done',done);render();return}
- const o=e.target.closest('[data-o]');if(o){open=open===o.dataset.o?null:o.dataset.o;render();return}
+ const o=e.target.closest('[data-o]');if(o){open=open===o.dataset.o?null:o.dataset.o;hist=null;render();return}
+ const hb=e.target.closest('[data-h]');if(hb){hist=hist===hb.dataset.h?null:hb.dataset.h;render();return}
  const r=e.target.closest('[data-rest]');if(r){start(+r.dataset.rest)}
 });
 day.addEventListener('input',e=>{const i=e.target;if(!i.dataset.n)return;
@@ -175,6 +221,7 @@ function release(){try{lock&&lock.release()}catch(_){}lock=null}
 document.getElementById('plus').onclick=()=>{if(tm.classList.contains('end'))start(15);else{end+=15000;total+=15;tick()}};
 document.getElementById('stop').onclick=()=>{clearInterval(iv);iv=null;tm.hidden=true;tm.classList.remove('end');release()};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&iv)tick()});
+day.addEventListener('pointermove',chartTip);day.addEventListener('pointerdown',chartTip);
 render();try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(_){}
 </script>
 </body>
