@@ -175,7 +175,7 @@ function release(){try{lock&&lock.release()}catch(_){}lock=null}
 document.getElementById('plus').onclick=()=>{if(tm.classList.contains('end'))start(15);else{end+=15000;total+=15;tick()}};
 document.getElementById('stop').onclick=()=>{clearInterval(iv);iv=null;tm.hidden=true;tm.classList.remove('end');release()};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&iv)tick()});
-render();
+render();try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(_){}
 </script>
 </body>
 </html>
