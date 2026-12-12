@@ -88,12 +88,11 @@ input[type=number]{width:62px;text-align:center}
   <span><input type="number" id="w" min="0" max="42" inputmode="numeric" aria-label="Settimane"> + <input type="number" id="d" min="0" max="6" inputmode="numeric" aria-label="Giorni"></span></div>
  <div class="act"><button type="button" id="reset">Ripristina</button><button type="submit" class="pri">Salva</button></div>
 </form>
-<p class="note">Calcolata da 12 settimane giovedì 10 dicembre 2026. Se il tuo amico ti dà la data del ginecologo, cambiala qui: si salva solo su questo dispositivo.</p>
+<p class="note">Data presunta comunicata: 27 giugno 2027. Se cambia, modificala qui: si salva solo su questo dispositivo.</p>
 </main>
 <script>
 const DAY=864e5, KEY='bebe-due';
-const ANN=new Date(2026,11,10);
-const EST=new Date(ANN.getTime()+28*7*DAY); // 12+0 at announcement → 40+0
+const EST=new Date(2027,5,27); // data presunta comunicata
 const $=id=>document.getElementById(id);
 const today=()=>{const n=new Date();return new Date(n.getFullYear(),n.getMonth(),n.getDate())};
 const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
@@ -107,7 +106,7 @@ function render(){
  const w=Math.floor(Math.max(ga,0)/7), d=Math.max(ga,0)%7;
  $('days').textContent=Math.abs(left);
  $('daysL').textContent=left>=0?(left===1?'giorno':'giorni'):'giorni oltre il termine';
- $('sub').innerHTML=`Nascita prevista il ${fmt(due)}${est?'<span class="tag">12 sett. al 10 dic</span>':''}`;
+ $('sub').innerHTML=`Nascita prevista il ${fmt(due)}${est?'':'<span class="tag">modificata</span>'}`;
  $('fill').style.width=Math.min(Math.max(ga/280,0),1)*100+'%';
  $('wk').textContent=`${w}+${d}`;
  $('tri').textContent=ga<14*7?'1°':ga<28*7?'2°':'3°';
