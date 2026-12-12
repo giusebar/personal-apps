@@ -1,5 +1,6 @@
 [
   {"path": "tuner/", "name": "Tuner", "icon": "tuner/icon.svg", "desc": "Tune by microphone or by ear, standard and alternate tunings."},
   {"path": "scales/", "name": "Scales", "icon": "scales/icon.svg", "desc": "Play or tap a progression, get scales to solo with."},
-  {"path": "scheda/", "name": "Scheda", "icon": "scheda/icon.svg", "desc": "Scheda palestra: tre giorni più abs."}
+  {"path": "scheda/", "name": "Scheda", "icon": "scheda/icon.svg", "desc": "Scheda palestra: tre giorni più abs."},
+  {"path": "bebe/", "name": "Bebè", "icon": "bebe/icon.svg", "desc": "Quanto manca alla nascita del bimbo."}
 ]

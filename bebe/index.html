@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bebè</title>
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#f7f6f3" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0e0e0f" media="(prefers-color-scheme: dark)">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f7f6f3,#0e0e0f);--ink:light-dark(#151515,#f1f0ec);--mute:light-dark(#86847e,#8a8883);--line:light-dark(#dedcd6,#2a2a2d);--soft:light-dark(#eeece7,#18181a);--acc:light-dark(#ff4f2b,#ff6a47)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;min-height:100vh;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+main{max-width:560px;margin:0 auto;padding:28px 20px 64px}
+button,input{font:inherit;color:inherit}
+button{background:none;border:0;padding:0;cursor:pointer}
+.back{color:var(--mute);text-decoration:none;font-size:14px;display:inline-flex;align-items:center;min-height:44px;margin:-12px 0 -12px -2px}.back:hover{color:var(--ink)}
+a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px;border-radius:6px}
+header{margin:20px 0 36px}
+h1{font-size:15px;font-weight:500;margin:0}
+header p{margin:2px 0 0;color:var(--mute);font-size:14px}
+.big{display:flex;align-items:baseline;gap:10px}
+.big b{font-size:84px;font-weight:300;line-height:1;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.big span{font-size:17px;font-weight:500}
+.sub{color:var(--mute);font-size:15px;margin:10px 0 0}
+.tag{display:inline-block;font-size:12px;font-weight:500;color:var(--acc);border:1px solid var(--acc);border-radius:999px;padding:1px 9px;margin-left:6px;vertical-align:1px}
+.bar{position:relative;height:6px;background:var(--line);border-radius:3px;margin:34px 0 8px}
+.bar i{position:absolute;inset:0 auto 0 0;background:var(--acc);border-radius:3px}
+.bar u{position:absolute;top:-4px;bottom:-4px;width:1px;background:var(--bg)}
+.scale{display:flex;justify-content:space-between;color:var(--mute);font-size:12px;font-variant-numeric:tabular-nums}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin:30px 0}
+.stats div{padding:14px 0}
+.stats div+div{border-left:1px solid var(--line);padding-left:14px}
+.stats small{display:block;color:var(--mute);font-size:12px}
+.stats strong{white-space:nowrap;font-size:20px;font-weight:500;font-variant-numeric:tabular-nums}
+h2{font-size:13px;font-weight:500;color:var(--mute);margin:0 0 4px}
+ul{list-style:none;margin:0 0 30px;padding:0}
+li{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);font-size:15px}
+li span:last-child{color:var(--mute);font-variant-numeric:tabular-nums;white-space:nowrap}
+li.past{color:var(--mute)}li.past span:first-child{text-decoration:line-through;text-decoration-color:var(--line)}
+li.next span:first-child::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--acc);margin-right:8px;vertical-align:2px}
+.edit{font-size:14px;font-weight:500;border:1px solid var(--line);border-radius:999px;min-height:44px;padding:0 18px}
+form{border-top:1px solid var(--line);margin-top:18px;padding-top:6px}
+form[hidden]{display:none}
+.f{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:60px;border-bottom:1px dashed var(--line)}
+.f label{font-size:15px}
+.f label small{display:block;color:var(--mute);font-size:12px}
+input{min-height:40px;border:1px solid var(--line);border-radius:10px;background:var(--soft);padding:0 10px;font-size:16px;font-variant-numeric:tabular-nums;color:var(--ink)}
+input[type=number]{width:62px;text-align:center}
+.or{color:var(--mute);font-size:12px;text-align:center;margin:10px 0 0}
+.act{display:flex;gap:10px;margin-top:18px}
+.act button{flex:1;min-height:44px;border-radius:999px;font-size:14px;font-weight:500;border:1px solid var(--line)}
+.act .pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.note{color:var(--mute);font-size:12px;margin:26px 0 0}
+</style>
+</head>
+<body>
+<main>
+<a class="back" href="../">← Apps</a>
+<header><h1>Bebè</h1><p>Quanto manca alla nascita</p></header>
+
+<div class="big"><b id="days">–</b><span id="daysL">giorni</span></div>
+<p class="sub" id="sub"></p>
+
+<div class="bar" aria-hidden="true"><i id="fill"></i><u style="left:32.5%"></u><u style="left:67.5%"></u></div>
+<div class="scale"><span>0</span><span>13</span><span>27</span><span>40 sett.</span></div>
+
+<div class="stats">
+ <div><small>Settimana</small><strong id="wk">–</strong></div>
+ <div><small>Trimestre</small><strong id="tri">–</strong></div>
+ <div><small>Mancano</small><strong id="wl">–</strong></div>
+</div>
+
+<h2>Tappe</h2>
+<ul id="ms"></ul>
+
+<button class="edit" id="editBtn" type="button" aria-expanded="false">Modifica data</button>
+<form id="form" hidden>
+ <div class="f"><label for="due">Data presunta parto</label><input type="date" id="due"></div>
+ <p class="or">oppure, se sai la settimana di oggi</p>
+ <div class="f"><label>Settimana oggi<small>settimane + giorni</small></label>
+  <span><input type="number" id="w" min="0" max="42" inputmode="numeric" aria-label="Settimane"> + <input type="number" id="d" min="0" max="6" inputmode="numeric" aria-label="Giorni"></span></div>
+ <div class="act"><button type="button" id="reset">Ripristina</button><button type="submit" class="pri">Salva</button></div>
+</form>
+<p class="note">Calcolata da 12 settimane giovedì 10 dicembre 2026. Se il tuo amico ti dà la data del ginecologo, cambiala qui: si salva solo su questo dispositivo.</p>
+</main>
+<script>
+const DAY=864e5, KEY='bebe-due';
+const ANN=new Date(2026,11,10);
+const EST=new Date(ANN.getTime()+28*7*DAY); // 12+0 at announcement → 40+0
+const $=id=>document.getElementById(id);
+const today=()=>{const n=new Date();return new Date(n.getFullYear(),n.getMonth(),n.getDate())};
+const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const parse=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const fmt=(d,o={day:'numeric',month:'long',year:'numeric'})=>d.toLocaleDateString('it-IT',o);
+const diff=(a,b)=>Math.round((b-a)/DAY);
+function load(){const s=localStorage.getItem(KEY);return s?{due:parse(s),est:false}:{due:EST,est:true}}
+const MS=[[13*7+6,'Fine primo trimestre'],[20*7,'Ecografia morfologica · forse il sesso'],[27*7+6,'Fine secondo trimestre'],[37*7,'A termine'],[280,'Data presunta']];
+function render(){
+ const {due,est}=load(), t=today(), left=diff(t,due), ga=280-left;
+ const w=Math.floor(Math.max(ga,0)/7), d=Math.max(ga,0)%7;
+ $('days').textContent=Math.abs(left);
+ $('daysL').textContent=left>=0?(left===1?'giorno':'giorni'):'giorni oltre il termine';
+ $('sub').innerHTML=`Nascita prevista il ${fmt(due)}${est?'<span class="tag">12 sett. al 10 dic</span>':''}`;
+ $('fill').style.width=Math.min(Math.max(ga/280,0),1)*100+'%';
+ $('wk').textContent=`${w}+${d}`;
+ $('tri').textContent=ga<14*7?'1°':ga<28*7?'2°':'3°';
+ const lw=Math.max(left,0);
+ $('wl').textContent=`${Math.floor(lw/7)} sett.`;
+ let nextSet=false;
+ $('ms').innerHTML=MS.map(([g,l])=>{const dt=new Date(due.getTime()-(280-g)*DAY);const past=g<=ga;let c=past?'past':'';if(!past&&!nextSet){c='next';nextSet=true}
+  return `<li class="${c}"><span>${l}</span><span>${fmt(dt,{day:'numeric',month:'short'})}</span></li>`}).join('');
+ $('due').value=iso(due);$('w').value=w;$('d').value=d;
+}
+$('editBtn').onclick=()=>{const f=$('form');f.hidden=!f.hidden;$('editBtn').setAttribute('aria-expanded',!f.hidden)};
+let lastTouched='due';
+$('due').oninput=()=>lastTouched='due';
+$('w').oninput=$('d').oninput=()=>lastTouched='week';
+$('form').onsubmit=e=>{e.preventDefault();
+ let due;
+ if(lastTouched==='week'){const w=+$('w').value||0,d=Math.min(+$('d').value||0,6);due=new Date(today().getTime()+(280-(w*7+d))*DAY)}
+ else if($('due').value) due=parse($('due').value);
+ if(due){localStorage.setItem(KEY,iso(due))}
+ $('form').hidden=true;$('editBtn').setAttribute('aria-expanded','false');render()};
+$('reset').onclick=()=>{localStorage.removeItem(KEY);$('form').hidden=true;$('editBtn').setAttribute('aria-expanded','false');render()};
+render();
+</script>
+</body>
+</html>
