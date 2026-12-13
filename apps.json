@@ -3,5 +3,6 @@
   {"path": "scales/", "name": "Scales", "icon": "scales/icon.svg", "desc": "Play or tap a progression, get scales to solo with."},
   {"path": "scheda/", "name": "Scheda", "icon": "scheda/icon.svg", "desc": "Scheda palestra: tre giorni più abs."},
   {"path": "bebe/", "name": "Bebè", "icon": "bebe/icon.svg", "desc": "Quanto manca alla nascita del bimbo."},
-  {"path": "rue/", "name": "Rue", "icon": "rue/icon.svg", "desc": "Rue: età, scadenze e crescita, dal foglio Google privato."}
+  {"path": "rue/", "name": "Rue", "icon": "rue/icon.svg", "desc": "Rue: età, scadenze e crescita, dal foglio Google privato."},
+  {"path": "passi/", "name": "Passi", "icon": "passi/icon.svg", "desc": "Contapassi: passi di oggi, obiettivo e ultimi 7 giorni."}
 ]
