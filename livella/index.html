@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Livella</title>
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#f7f6f3" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0e0e0f" media="(prefers-color-scheme: dark)">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f7f6f3,#0e0e0f);--ink:light-dark(#151515,#f1f0ec);--mute:light-dark(#86847e,#8a8883);--line:light-dark(#dedcd6,#2a2a2d);--soft:light-dark(#eeece7,#18181a);--acc:light-dark(#ff4f2b,#ff6a47)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;min-height:100vh;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+main{max-width:560px;margin:0 auto;padding:28px 20px 48px}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+.back{color:var(--mute);text-decoration:none;font-size:14px;display:inline-flex;align-items:center;min-height:44px;margin:-12px 0 -12px -2px}.back:hover{color:var(--ink)}
+a:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-offset:2px;border-radius:6px}
+header{margin:20px 0 22px;display:flex;justify-content:space-between;align-items:flex-end;gap:12px}
+h1{font-size:15px;font-weight:500;margin:0}
+header p{margin:2px 0 0;color:var(--mute);font-size:14px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:3px;flex:none}
+.seg button{min-height:36px;padding:0 14px;border-radius:999px;font-size:14px;font-weight:500;color:var(--mute)}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.big{display:flex;align-items:baseline;gap:8px;margin:0 0 4px}
+.big b{font-size:84px;font-weight:300;line-height:1;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.big .dg{font-size:44px;font-weight:300;line-height:1;align-self:flex-start;margin-left:-6px}
+.big .ok{color:var(--acc);font-size:13px;border:1px solid var(--acc);border-radius:999px;padding:1px 9px;margin-left:4px;visibility:hidden}
+.lvl .big .ok{visibility:visible}
+.sub{color:var(--mute);font-size:14px;margin:0;min-height:22px}
+.stage{display:grid;place-items:center;margin:26px 0;min-height:min(78vw,320px)}
+.vial{position:relative;width:min(78vw,320px);aspect-ratio:1;border:1px solid var(--line);border-radius:50%;background:var(--soft)}
+.vial::before,.vial::after{content:"";position:absolute;background:var(--line)}
+.vial::before{left:50%;top:0;bottom:0;width:1px}
+.vial::after{top:50%;left:0;right:0;height:1px}
+.ring{position:absolute;border:1px solid var(--line);border-radius:50%;left:50%;top:50%;transform:translate(-50%,-50%)}
+.ring.r1{width:20%;height:20%;border-color:var(--mute)}
+.ring.r2{width:60%;height:60%}
+.bub{position:absolute;left:50%;top:50%;width:14%;aspect-ratio:1;margin:-7% 0 0 -7%;border-radius:50%;border:2px solid var(--ink);background:var(--bg);z-index:1;will-change:transform}
+.lvl .bub{background:var(--acc);border-color:var(--acc)}
+.tube{position:relative;width:min(84vw,360px);height:56px;border:1px solid var(--line);border-radius:28px;background:var(--soft)}
+.tube.v{width:56px;height:min(84vw,360px)}
+.tube i{position:absolute;background:var(--mute);left:50%;top:50%}
+.tube:not(.v) i{width:1px;height:60%;top:20%}
+.tube:not(.v) i.a{margin-left:-28px}.tube:not(.v) i.b{margin-left:28px}
+.tube.v i{height:1px;width:60%;left:20%}
+.tube.v i.a{margin-top:-28px}.tube.v i.b{margin-top:28px}
+.tube .bub{width:44px;height:44px;margin:-22px 0 0 -22px;aspect-ratio:auto}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin:0 0 22px}
+.stats div{padding:12px 0}
+.stats div+div{border-left:1px solid var(--line);padding-left:14px}
+.stats small{display:block;color:var(--mute);font-size:12px}
+.stats strong{white-space:nowrap;font-size:20px;font-weight:500;font-variant-numeric:tabular-nums}
+.act{display:flex;gap:10px}
+.act button{flex:1;min-height:44px;border-radius:999px;font-size:14px;font-weight:500;border:1px solid var(--line)}
+.act .pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.act button[aria-pressed=true]{border-color:var(--acc);color:var(--acc)}
+.start{display:block;width:100%;min-height:52px;border-radius:999px;font-size:15px;font-weight:500;background:var(--acc);color:#fff;margin:0 0 22px}
+[hidden]{display:none!important}
+.note{color:var(--mute);font-size:12px;margin:22px 0 0}
+</style>
+</head>
+<body>
+<main id="app">
+<a class="back" href="../">← Apps</a>
+<header>
+ <div><h1>Livella</h1><p id="modeSub">Bolla per superfici piane</p></div>
+ <div class="seg" role="group" aria-label="Modalità">
+  <button type="button" id="mPiano" aria-pressed="true">Piano</button><button type="button" id="mBordo" aria-pressed="false">Bordo</button>
+ </div>
+</header>
+
+<button class="start" id="start" type="button" hidden>Attiva sensori</button>
+
+<div class="big"><b id="deg">–</b><span class="dg">°</span><span class="ok">In bolla</span></div>
+<p class="sub" id="sub">In attesa del sensore…</p>
+
+<div class="stage">
+ <div class="vial" id="vial"><div class="ring r1"></div><div class="ring r2"></div><div class="bub" id="bub2"></div></div>
+ <div class="tube" id="tube" hidden><i class="a"></i><i class="b"></i><div class="bub" id="bub1"></div></div>
+</div>
+
+<div class="stats" id="stats">
+ <div><small>Asse X</small><strong id="sx">–</strong></div>
+ <div><small>Asse Y</small><strong id="sy">–</strong></div>
+ <div><small>Taratura</small><strong id="sc">–</strong></div>
+</div>
+
+<div class="act">
+ <button type="button" id="hold" aria-pressed="false">Blocca</button>
+ <button type="button" id="reset">Ripristina</button>
+ <button type="button" class="pri" id="zero">Azzera</button>
+</div>
+<p class="note">Piano: appoggia il telefono steso. Bordo: mettilo in piedi su un lato, in verticale o in orizzontale. “Azzera” prende la posizione attuale come zero (utile per compensare la cover o un sensore impreciso); si salva solo su questo dispositivo.</p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const D=180/Math.PI, KEY='livella-cal', OK={piano:.3,bordo:.2}, MAX=10;
+let mode=localStorage.getItem('livella-mode')||'piano';
+let cal=JSON.parse(localStorage.getItem(KEY)||'{"x":0,"y":0,"e":0}');
+let u=null, held=false, got=false, last=null;
+
+// "up" vector in device coordinates, from beta/gamma (no gimbal lock)
+function onOri(e){
+ if(e.beta==null||e.gamma==null)return;
+ const b=e.beta/D, g=e.gamma/D;
+ const v=[-Math.sin(g)*Math.cos(b), Math.sin(b), Math.cos(g)*Math.cos(b)];
+ if(!u)u=v; else for(let i=0;i<3;i++)u[i]+=(v[i]-u[i])*.25; // smoothing
+ if(!got){got=true;$('start').hidden=true;keepAwake()}
+}
+// rotate device x/y into the page frame (page may auto-rotate)
+function scr(){
+ const a=(typeof window.orientation==='number'?window.orientation:(screen.orientation?.angle||0))/D;
+ const [x,y,z]=u;
+ return [x*Math.cos(a)-y*Math.sin(a), x*Math.sin(a)+y*Math.cos(a), z];
+}
+const f1=n=>(Math.abs(n)<.05?0:n).toFixed(1);
+const sg=n=>(n>0.05?'+':'')+f1(n)+'°';
+function read(){
+ const [x,y,z]=scr();
+ if(mode==='piano'){
+  const ax=Math.atan2(x,z)*D-cal.x, ay=Math.atan2(y,z)*D-cal.y;
+  return {ax,ay,tot:Math.hypot(ax,ay),flat:z>.5};
+ }
+ // bordo: phone on an edge, angle in the screen plane, snapped to nearest edge
+ const ang=Math.atan2(x,y)*D, q=Math.round(ang/90)*90;
+ let d=ang-q-cal.e; d=((d+180)%360+360)%360-180;
+ return {d,q:((q%360)+360)%360,upright:Math.abs(z)<.75,ang};
+}
+function draw(){
+ requestAnimationFrame(draw);
+ if(!u||held)return;
+ last=read();
+ const app=$('app'); let lvl=false;
+ if(mode==='piano'){
+  const {ax,ay,tot,flat}=last;
+  $('deg').textContent=f1(tot);
+  $('sx').textContent=sg(ax);$('sy').textContent=sg(ay);
+  $('sub').textContent=flat?(tot<OK.piano?'Superficie in piano':`Più alto verso ${dir(ax,ay)}`):'Telefono non steso: prova la modalità Bordo';
+  const R=($('vial').clientWidth/2)*.86, k=Math.min(tot/MAX,1)/(tot||1);
+  $('bub2').style.transform=`translate(${ax*k*R}px,${-ay*k*R}px)`;
+  lvl=flat&&tot<OK.piano;
+ }else{
+  const {d,q,upright}=last, vert=q===90||q===270, [x,y]=scr();
+  $('deg').textContent=f1(Math.abs(d));
+  $('tube').classList.toggle('v',vert);
+  const L=(vert?$('tube').clientHeight:$('tube').clientWidth)/2-28;
+  const p=Math.min(Math.abs(d)/MAX,1)*L;
+  // the bubble runs to the raised end of the edge
+  if(vert)$('bub1').style.transform=`translate(0,${y>0?-p:p}px)`;
+  else $('bub1').style.transform=`translate(${x>0?p:-p}px,0)`;
+  const side=vert?(y>0?'verso l’alto':'verso il basso'):(x>0?'a destra':'a sinistra');
+  $('sub').textContent=!upright?'Telefono steso: mettilo in piedi su un lato':Math.abs(d)<OK.bordo?'Bordo in bolla':`Più alto ${side}`;
+  lvl=upright&&Math.abs(d)<OK.bordo;
+ }
+ app.classList.toggle('lvl',lvl);
+}
+function dir(x,y){
+ const h=Math.abs(x)>=.15?(x>0?'destra':'sinistra'):'', v=Math.abs(y)>=.15?(y>0?'l’alto':'il basso'):'';
+ return h&&v?`${v} ${x>0?'a destra':'a sinistra'}`:(v||h);
+}
+function setMode(m){
+ mode=m;localStorage.setItem('livella-mode',m);
+ const p=m==='piano';
+ $('mPiano').setAttribute('aria-pressed',p);$('mBordo').setAttribute('aria-pressed',!p);
+ $('vial').hidden=!p;$('tube').hidden=p;$('stats').hidden=!p;
+ $('modeSub').textContent=p?'Bolla per superfici piane':'Asse singolo per bordi';
+ showCal();
+}
+function showCal(){
+ const c=mode==='piano'?(cal.x||cal.y):cal.e;
+ $('sc').textContent=c?'Personale':'Di fabbrica';
+ $('reset').disabled=!c;$('reset').style.opacity=c?1:.4;
+}
+function save(){localStorage.setItem(KEY,JSON.stringify(cal));showCal()}
+$('zero').onclick=()=>{
+ if(!u)return;
+ const [x,y,z]=scr();
+ if(mode==='piano'){cal.x=Math.atan2(x,z)*D;cal.y=Math.atan2(y,z)*D}
+ else{const a=Math.atan2(x,y)*D;cal.e=a-Math.round(a/90)*90}
+ save();
+};
+$('reset').onclick=()=>{if(mode==='piano'){cal.x=0;cal.y=0}else cal.e=0;save()};
+$('hold').onclick=()=>{held=!held;$('hold').setAttribute('aria-pressed',held);$('hold').textContent=held?'Bloccato':'Blocca'};
+$('mPiano').onclick=()=>setMode('piano');$('mBordo').onclick=()=>setMode('bordo');
+
+let lock=null;
+async function keepAwake(){try{lock=await navigator.wakeLock?.request('screen')}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&got)keepAwake()});
+
+let on=false;
+function listen(){if(!on){on=true;window.addEventListener('deviceorientation',onOri)}}
+listen();
+const needPerm=typeof DeviceOrientationEvent!=='undefined'&&typeof DeviceOrientationEvent.requestPermission==='function';
+setTimeout(()=>{
+ if(got)return;
+ if(needPerm){
+  $('start').hidden=false;$('sub').textContent='Tocca “Attiva sensori” per iniziare';
+  $('start').onclick=async()=>{
+   try{const r=await DeviceOrientationEvent.requestPermission();
+    if(r==='granted'){$('sub').textContent='In attesa del sensore…';noSensor()}
+    else $('sub').textContent='Permesso negato: consenti “Movimento e orientamento” nelle impostazioni del browser';
+   }catch(e){$('sub').textContent='Impossibile attivare i sensori'}
+  };
+ }else noSensor();
+},600);
+function noSensor(){setTimeout(()=>{if(!got)$('sub').textContent='Nessun sensore di inclinazione: apri la livella dal telefono'},2500)}
+setMode(mode);
+draw();
+</script>
+</body>
+</html>
