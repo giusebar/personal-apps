@@ -4,5 +4,6 @@
   {"path": "scheda/", "name": "Scheda", "icon": "scheda/icon.svg", "desc": "Scheda palestra: tre giorni più abs."},
   {"path": "bebe/", "name": "Bebè", "icon": "bebe/icon.svg", "desc": "Quanto manca alla nascita del bimbo."},
   {"path": "rue/", "name": "Rue", "icon": "rue/icon.svg", "desc": "Rue: età, scadenze e crescita, dal foglio Google privato."},
-  {"path": "livella/", "name": "Livella", "icon": "livella/icon.svg", "desc": "Livella a bolla: piano e bordo, in gradi, con azzeramento."}
+  {"path": "livella/", "name": "Livella", "icon": "livella/icon.svg", "desc": "Livella a bolla: piano e bordo, in gradi, con azzeramento."},
+  {"path": "faccende/", "name": "Faccende", "icon": "faccende/icon.svg", "desc": "Le faccende di casa fatte ogni giorno, con calendario e riepilogo."}
 ]
