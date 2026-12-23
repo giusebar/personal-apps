@@ -56,6 +56,17 @@ header p{margin:2px 0 0;color:var(--mute);font-size:14px}
 .set b{width:20px;font-weight:500}
 .set input{width:72px;min-height:40px;border:1px solid var(--line);border-radius:10px;background:var(--soft);padding:0 10px;font-size:16px;font-variant-numeric:tabular-nums;text-align:center;color:var(--ink)}
 .set input::placeholder{color:var(--mute);opacity:.7}
+.xgroup .xh{color:var(--mute);font-size:13px;font-weight:500;padding-top:10px}
+.add{display:block;margin-top:16px;font-size:15px;padding:10px 0;text-align:left;color:var(--mute)}
+.add b{color:var(--ink);font-weight:500}
+.form{margin-top:14px;display:grid;gap:10px;padding:16px;border:1px solid var(--line);border-radius:14px}
+.form label{display:grid;gap:4px;font-size:13px;color:var(--mute)}
+.form input,.form select{width:100%;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--soft);padding:0 12px;font:inherit;font-size:16px;color:var(--ink)}
+.form .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.form .btns{display:flex;gap:8px;justify-content:flex-end}
+.form .go{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.del{margin:12px 0 0;font-size:14px;color:var(--mute);min-height:40px}
+.del:hover{color:var(--acc)}
 .abslink{display:block;margin-top:16px;font-size:15px;padding:10px 0;text-align:left}
 .abslink b{color:var(--acc);font-weight:500}
 .info{display:flex;justify-content:space-between;align-items:center;gap:12px;border-left:2px solid var(--acc);padding:2px 0 2px 14px;font-size:15px;margin:18px 0 0}
@@ -125,17 +136,18 @@ const DAYS=[
 ];
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const LS={get:(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(_){return d}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(_){}}};
-let done=LS.get('scheda-done',{}),cur=LS.get('scheda-tab','g1'),open=null,hist=null;
+let done=LS.get('scheda-done',{}),cur=LS.get('scheda-tab','g1'),open=null,hist=null,adding=false;
+let extra=LS.get('scheda-extra',{}); // {giorno:[[nome,serie,'s90']]}
 let log=LS.get('scheda-log',{}); // {nome:{'2026-12-12':[[kg,reps],...]}}
 if(!DAYS.some(d=>d.id===cur))cur='g1';
 
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 if(LS.get('scheda-done-day','')!==today()){done={};LS.set('scheda-done',done);LS.set('scheda-done-day',today())}
-const secs=r=>r==='2'?120:r==='1,3'?90:0;
+const secs=r=>r==='2'?120:r==='1,3'?90:r[0]==='s'?+r.slice(1):0;
 const fmt=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
-const restLbl=r=>r==='2'?'2′':r==='1,3'?'1′30″':'';
-const nSets=(s,abs)=>abs?4:+(s.match(/(\d+)x/)||[])[1]||4;
-const target=s=>{const m=s.match(/x(\d+)$/);return m?m[1]:''};
+const restLbl=r=>{if(r==='2')return'2′';if(r==='1,3')return'1′30″';const t=secs(r),m=Math.floor(t/60),x=t%60;return t?(m?m+'′':'')+(x?x+'″':''):''};
+const nSets=(s,abs)=>+(s.match(/(\d+)\s*x/i)||[])[1]||4;
+const target=s=>{const m=s.match(/x\s*(\d+)$/i);return m?m[1]:''};
 const fmtDate=d=>{const[y,m,g]=d.split('-');return `${+g}/${+m}`};
 const clock='<svg viewBox="0 0 16 16"><circle cx="8" cy="9" r="5.5"/><path d="M8 6v3l2 1.5M6.5 1.5h3"/></svg>';
 function lastTime(n){const t=today(),h=log[n]||{},ds=Object.keys(h).filter(d=>d!==t&&h[d].some(x=>x[0]||x[1])).sort();return ds.length?[ds.at(-1),h[ds.at(-1)]]:null}
@@ -171,9 +183,10 @@ function render(){
  const d=DAYS.find(x=>x.id===cur),abs=!!d.info;
  let h=abs?`<div class="info"><p style="margin:0">${esc(d.info[0])}<span>${esc(d.info[1])}</span></p><button class="pill" type="button" data-rest="120">${clock.replace('<svg','<svg width="14" height="14" style="vertical-align:-2px;fill:none;stroke:currentColor;stroke-width:1.6"')} 2′</button></div>`:'';
  h+=`<div class="cols"><span>Serie</span><span>${abs?'':'Rec.'}</span></div>`;
- d.groups.forEach((g,gi)=>{
-  const ex=Array.isArray(g)?g:g.ex,ss=!Array.isArray(g)&&g.ss;
-  h+=`<div class="group${ss?' ss':''}">${ss?`<div class="ssnote">${SS}</div>`:''}`;
+ const xs=extra[d.id]||[],groups=xs.length?[...d.groups,{x:1,ex:xs}]:d.groups;
+ groups.forEach((g,gi)=>{
+  const ex=Array.isArray(g)?g:g.ex,ss=!Array.isArray(g)&&g.ss,isX=!Array.isArray(g)&&g.x;if(isX)gi='x';
+  h+=`<div class="group${ss?' ss':''}${isX?' xgroup':''}">${ss?`<div class="ssnote">${SS}</div>`:''}${isX?'<div class="xh">Aggiunti da te</div>':''}`;
   ex.forEach((e,i)=>{const k=`${d.id}-${gi}-${i}`,n=e[0],isOpen=open===k;
    const todays=(log[n]||{})[today()]||[],lt=lastTime(n),tg=target(e[1]);
    const sum=setsTxt(todays);
@@ -184,28 +197,40 @@ function render(){
     ${e[2]?`<button type="button" class="r" data-rest="${secs(e[2])}" aria-label="Avvia recupero ${restLbl(e[2])}">${clock}${restLbl(e[2])}</button>`:'<span class="r"></span>'}
    </div><div class="log"${isOpen?'':' hidden'}>
     <p class="last">${lt?`Ultima volta (${fmtDate(lt[0])}): ${esc(setsTxt(lt[1]))}`:'Nessun dato precedente'}</p>`;
-   for(let s=0;s<nSets(e[1],abs);s++){const v=todays[s]||['',''],p=lt&&lt[1][s]||['',''];
+   for(let s=0;s<(abs&&gi!=='x'?4:nSets(e[1]));s++){const v=todays[s]||['',''],p=lt&&lt[1][s]||['',''];
     h+=`<div class="set"><b>${s+1}</b><input inputmode="decimal" data-n="${esc(n)}" data-s="${s}" data-f="0" value="${esc(v[0])}" placeholder="${esc(p[0]||'kg')}" aria-label="Serie ${s+1} kg"> kg ×<input inputmode="numeric" data-n="${esc(n)}" data-s="${s}" data-f="1" value="${esc(v[1])}" placeholder="${esc(p[1]||tg||'rip')}" aria-label="Serie ${s+1} ripetizioni"></div>`}
    const hs=sessions(n);
    if(hs.length)h+=`<button type="button" class="hbtn" data-h="${k}">Storico <b>${hist===k?'▴':'▾'}</b> · ${hs.length} ${hs.length===1?'volta':'volte'}</button>${hist===k?histHtml(n,hs):''}`;
+   if(gi==='x')h+=`<button type="button" class="del" data-del="${i}">Rimuovi dalla scheda</button>`;
    h+='</div></div>';
   });
   h+='</div>';
  });
+ h+=adding?`<form class="form" id="addf"><label>Esercizio<input name="n" required maxlength="60" autocomplete="off" placeholder="Es. Leg press"></label>
+  <div class="two"><label>Serie<input name="s" maxlength="12" autocomplete="off" placeholder="3x10"></label>
+  <label>Recupero<select name="r"><option value="">Nessuno</option><option value="s30">30″</option><option value="s60">1′</option><option value="s90" selected>1′30″</option><option value="s120">2′</option><option value="s180">3′</option></select></label></div>
+  <div class="btns"><button type="button" class="pill" data-cancel>Annulla</button><button class="pill go">Aggiungi</button></div></form>`
+  :`<button type="button" class="add" data-add>+ <b>Aggiungi esercizio</b></button>`;
  if(d.abs)h+=`<button type="button" class="abslink" data-t="abs">+ <b>Abs</b> a fine allenamento →</button>`;
  day.innerHTML=h;
 }
 document.addEventListener('click',e=>{
- const t=e.target.closest('[data-t]');if(t){cur=t.dataset.t;open=null;LS.set('scheda-tab',cur);render();if(t.classList.contains('abslink'))scrollTo({top:0});return}
+ const t=e.target.closest('[data-t]');if(t){cur=t.dataset.t;open=null;adding=false;LS.set('scheda-tab',cur);render();if(t.classList.contains('abslink'))scrollTo({top:0});return}
  const c=e.target.closest('.ck');if(c){const k=c.dataset.k;done[k]?delete done[k]:done[k]=1;LS.set('scheda-done',done);render();return}
  const o=e.target.closest('[data-o]');if(o){open=open===o.dataset.o?null:o.dataset.o;hist=null;render();return}
  const hb=e.target.closest('[data-h]');if(hb){hist=hist===hb.dataset.h?null:hb.dataset.h;render();return}
+ if(e.target.closest('[data-add]')){adding=true;render();day.querySelector('#addf input').focus();return}
+ if(e.target.closest('[data-cancel]')){adding=false;render();return}
+ const dl=e.target.closest('[data-del]');if(dl){const xs=extra[cur]||[];xs.splice(+dl.dataset.del,1);LS.set('scheda-extra',extra);open=null;render();return}
  const r=e.target.closest('[data-rest]');if(r){start(+r.dataset.rest)}
 });
 day.addEventListener('input',e=>{const i=e.target;if(!i.dataset.n)return;
  const n=i.dataset.n,t=today();log[n]=log[n]||{};const a=log[n][t]=log[n][t]||[];
  while(a.length<=+i.dataset.s)a.push(['','']);a[+i.dataset.s][+i.dataset.f]=i.value.trim().replace(',','.');
  LS.set('scheda-log',log)});
+day.addEventListener('submit',e=>{e.preventDefault();const f=e.target,n=f.n.value.trim();if(!n)return;
+ const sr=(f.s.value.trim()||'3x10').replace(/\s*[x×X]\s*/,'x');(extra[cur]=extra[cur]||[]).push([n,sr,f.r.value]);LS.set('scheda-extra',extra);
+ adding=false;open=`${cur}-x-${extra[cur].length-1}`;render()});
 document.getElementById('reset').onclick=()=>{done={};LS.set('scheda-done',done);render()};
 // timer
 const tm=document.getElementById('timer'),tt=document.getElementById('tt'),bar=document.getElementById('bar');
