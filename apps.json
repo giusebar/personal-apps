@@ -5,5 +5,6 @@
   {"path": "rue/", "name": "Rue", "icon": "rue/icon.svg", "desc": "Rue: età, scadenze e crescita, dal foglio Google privato."},
   {"path": "livella/", "name": "Livella", "icon": "livella/icon.svg", "desc": "Livella a bolla: piano e bordo, in gradi, con azzeramento."},
   {"path": "faccende/", "name": "Faccende", "icon": "faccende/icon.svg", "desc": "Le faccende di casa fatte ogni giorno, con calendario e riepilogo."},
-  {"path": "synth/", "name": "Synth", "icon": "synth/icon.svg", "desc": "Synth a quattro tracce in loop, con giri di accordi e scale per suonarci sopra."}
+  {"path": "synth/", "name": "Synth", "icon": "synth/icon.svg", "desc": "Synth a quattro tracce in loop, con giri di accordi e scale per suonarci sopra."},
+  {"path": "torcia/", "name": "Torcia", "icon": "torcia/icon.svg", "desc": "Torcia: flash del telefono o schermo bianco."}
 ]
